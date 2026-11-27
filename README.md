@@ -1,13 +1,13 @@
 # Exercise Art Catalog
 
-一个中文运动动作图鉴。每个动作收录中英文名称、训练肌群、所需器械和动作步骤，并配套灰白 3D 人体插画，用橙色标出主要训练部位。
+一个运动动作图鉴，收录训练肌群、器械和动作参考。原创图使用灰白 3D 人体，并用橙色标出重点训练部位。
 
-官网收录 9 个动作，包含俯卧撑、自重深蹲、前臂平板支撑、哑铃划船与侧平举、器械下拉等。自重臀桥提供可播放和下载的 GIF。
+官网收录 884 条动作资料，其中 9 条有原创插画，自重臀桥另有可播放和下载的 GIF。
 
 ## 图鉴内容
 
-- **查找动作**　按动作名称、肌群、器械或动作类型查找，例如自重、哑铃、髋伸和深蹲。
-- **查看动作**　封面选取一个有代表性的姿势，详情说明主要和辅助肌群、操作步骤、常见错误和参考来源。
+- **查找动作**　按动作名称、肌群、器械或来源搜索和筛选，资料列表分页显示。
+- **查看动作**　有插画的条目提供中文步骤和常见错误。Free Exercise DB 批量条目提供来源的英文步骤，其他来源的精选条目可从详情打开原站演示。
 - **复用插画**　可下载透明 PNG。目录提供 JSON，其中的插画与动图路径相对于目录文件解析。
 
 ## 本地运行
@@ -18,7 +18,7 @@
 npm run dev
 ```
 
-打开 [http://127.0.0.1:4173](http://127.0.0.1:4173)。运行 `npm run build` 会从 Markdown 生成公开目录，并将网站和素材输出到 `dist/`。分享入口形如 `?exercise=glute-bridge`。
+打开 [http://127.0.0.1:4173](http://127.0.0.1:4173)。运行 `npm run build` 会合并 Markdown 与本地资料快照，并将网站和素材输出到 `dist/`。分享入口形如 `?exercise=glute-bridge`。
 
 ## 文档
 
@@ -36,4 +36,8 @@ npm run dev
 
 新增条目时，用稳定的英文短横线名称作为文件名和动作标识。正文依次写基本信息、动作步骤、常见错误、插画和来源。变式改变支撑方式、器械或动作轨迹时，可单独建档。例如臀桥和单腿臀桥使用不同标识。
 
-交叉核对时用 Free Exercise DB 的公开条目匹配动作变式、器械和肌群，用 MuscleWiki 和 RepDB 的对应动作页核对姿势和术语，以自己的文字编写中文说明。详情中主要肌群是插画强调的部位，其他参与肌群列在辅助肌群。原始数据和素材各自适用来源许可，站内插画为项目独立生成。[Free Exercise DB](https://github.com/yuhonas/free-exercise-db) · [MuscleWiki](https://musclewiki.com/exercises) · [RepDB](https://exercise-dataset.com/)
+## 动作来源
+
+- `sources/library/free-exercise-db.json` 保存 876 条公开文字记录和上游文件的 Git 对象摘要。原始字段包括动作名称、器械、肌群、类别、难度和英文步骤，站点构建时转换分类名称，并与 9 个原创条目合并。[Free Exercise DB](https://github.com/yuhonas/free-exercise-db) · [Unlicense](https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE.md)
+- `sources/library/references.json` 维护常见动作的中文名称、检索词和已匹配的 MuscleWiki、RepDB 动作页。`sources/library/website-references.json` 收录两站各 4 个额外变式的简短中文介绍与原站链接。[MuscleWiki](https://musclewiki.com/exercises) · [RepDB](https://exercise-dataset.com/)
+- 原创插画条目的主要肌群指画面中强调的部位，其他参与肌群列在辅助肌群。第三方动作图、视频和整包数据各自遵循上游许可。[Free Exercise DB 图片说明](https://github.com/wrkout/exercises.json/blob/master/CONTRIBUTING.md#exercise-images) · [MuscleWiki 条款](https://musclewiki.com/terms) · [RepDB 数据许可](https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md)

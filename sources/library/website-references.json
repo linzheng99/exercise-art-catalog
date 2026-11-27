@@ -1,0 +1,90 @@
+[
+  {
+    "id": "repdb-dead-bug-hold",
+    "name": "死虫式静态保持",
+    "english_name": "Dead Bug Hold",
+    "aliases": ["静态死虫", "死虫式"],
+    "description": "仰卧伸出对侧手脚后保持姿势，用腹部稳定腰和骨盆。",
+    "muscle": "腹肌",
+    "equipment": "无器械",
+    "movement_type": "等长支撑",
+    "source": { "title": "RepDB", "url": "https://exercise-dataset.com/exercise/dead-bug-hold/" }
+  },
+  {
+    "id": "repdb-copenhagen-plank",
+    "name": "哥本哈根侧桥",
+    "english_name": "Copenhagen Plank",
+    "aliases": ["哥本哈根平板支撑", "内收肌侧桥"],
+    "description": "侧身用前臂和架在凳上的上侧腿支撑身体，重点训练大腿内侧。",
+    "muscle": "髋内收肌群",
+    "equipment": "训练凳",
+    "movement_type": "等长支撑",
+    "source": { "title": "RepDB", "url": "https://exercise-dataset.com/exercise/copenhagen-plank/" }
+  },
+  {
+    "id": "repdb-hollow-body-hold",
+    "name": "仰卧中空支撑",
+    "english_name": "Hollow Body Hold",
+    "aliases": ["中空支撑", "香蕉式支撑"],
+    "description": "仰卧时抬起肩和腿，保持下背贴地，并用腹部稳定姿势。",
+    "muscle": "腹肌",
+    "equipment": "无器械",
+    "movement_type": "等长支撑",
+    "source": { "title": "RepDB", "url": "https://exercise-dataset.com/exercise/hollow-body-hold/" }
+  },
+  {
+    "id": "repdb-bear-plank-hold",
+    "name": "熊式平板支撑",
+    "english_name": "Bear Plank Hold",
+    "aliases": ["熊式支撑", "四点悬膝"],
+    "description": "双手和脚尖着地，膝盖略离地面，保持躯干稳定。",
+    "muscle": "腹肌",
+    "equipment": "无器械",
+    "movement_type": "等长支撑",
+    "source": { "title": "RepDB", "url": "https://exercise-dataset.com/exercise/bear-plank-hold/" }
+  },
+  {
+    "id": "musclewiki-long-lever-forearm-plank",
+    "name": "长杠杆前臂平板支撑",
+    "english_name": "Long Lever Forearm Plank",
+    "aliases": ["长杠杆平板支撑", "前伸平板"],
+    "description": "手肘摆在肩的前方，增加前臂平板支撑对躯干稳定的要求。",
+    "muscle": "腹肌",
+    "equipment": "无器械",
+    "movement_type": "等长支撑",
+    "source": { "title": "MuscleWiki", "url": "https://musclewiki.com/exercise/long-lever-forearm-plank" }
+  },
+  {
+    "id": "musclewiki-bodyweight-knee-plank-up-down",
+    "name": "跪姿上下平板支撑",
+    "english_name": "Bodyweight Knee Plank Up Down",
+    "aliases": ["跪姿高低平板", "跪姿交替肘撑"],
+    "description": "双膝着地时，在前臂撑地和手掌撑地之间交替。",
+    "muscle": "腹肌",
+    "equipment": "无器械",
+    "movement_type": "动态支撑",
+    "source": { "title": "MuscleWiki", "url": "https://musclewiki.com/exercise/bodyweight-knee-plank-up-down" }
+  },
+  {
+    "id": "musclewiki-weighted-forearm-plank",
+    "name": "负重前臂平板支撑",
+    "english_name": "Weighted Forearm Plank",
+    "aliases": ["负重平板支撑", "负重肘撑"],
+    "description": "在普通前臂平板支撑的基础上，从背部增加外部负重。",
+    "muscle": "腹肌",
+    "equipment": "杠铃片",
+    "movement_type": "等长支撑",
+    "source": { "title": "MuscleWiki", "url": "https://musclewiki.com/exercise/weighted-forearm-plank" }
+  },
+  {
+    "id": "musclewiki-machine-plate-loaded-pulldown",
+    "name": "挂片式器械下拉",
+    "english_name": "Machine Plate Loaded Pulldown",
+    "aliases": ["挂片下拉", "器械高位下拉"],
+    "description": "坐姿拉下挂片式器械的手柄，用双肘向下带动动作。",
+    "muscle": "背阔肌",
+    "equipment": "固定器械",
+    "movement_type": "垂直拉",
+    "source": { "title": "MuscleWiki", "url": "https://musclewiki.com/exercise/machine-plate-loaded-pulldown" }
+  }
+]

@@ -1,0 +1,410 @@
+{
+  "repdb": {
+    "Ab_Roller": "ab-wheel-rollout",
+    "Band_Pull_Apart": "band-pull-apart",
+    "Barbell_Ab_Rollout": "barbell-ab-rollout",
+    "Barbell_Bench_Press_-_Medium_Grip": "bench-press",
+    "Barbell_Curl": "barbell-curl",
+    "Barbell_Deadlift": "deadlift",
+    "Barbell_Full_Squat": "squat",
+    "Barbell_Glute_Bridge": "barbell-glute-bridge",
+    "Barbell_Hip_Thrust": "hip-thrust",
+    "Barbell_Incline_Bench_Press_-_Medium_Grip": "incline-bench-press",
+    "Barbell_Lunge": "barbell-lunge",
+    "Barbell_Rear_Delt_Row": "barbell-rear-delt-row",
+    "Barbell_Shrug": "shrug",
+    "Barbell_Squat": "squat",
+    "Bench_Dips": "bench-dips",
+    "Bent-Arm_Barbell_Pullover": "bent-arm-barbell-pullover",
+    "Bent_Over_Barbell_Row": "barbell-row",
+    "Bent_Over_Two-Dumbbell_Row_With_Palms_In": "bent-over-db-row",
+    "Bodyweight_Squat": "bodyweight-squat",
+    "Butt_Lift_Bridge": "glute-bridge",
+    "Cable_Chest_Press": "cable-chest-press",
+    "Cable_Crunch": "cable-crunch",
+    "Cable_Wrist_Curl": "cable-wrist-curl",
+    "Cat_Stretch": "cat-stretch",
+    "Childs_Pose": "childs-pose",
+    "Chin-Up": "chin-ups",
+    "Close-Grip_Barbell_Bench_Press": "close-grip-bench-press",
+    "Cocoons": "cocoons",
+    "Concentration_Curls": "concentration-curl",
+    "Cross-Body_Crunch": "cross-body-crunch",
+    "Cross_Body_Hammer_Curl": "cross-body-hammer-curl",
+    "Crunches": "crunches",
+    "Dead_Bug": "dead-bug",
+    "Decline_Barbell_Bench_Press": "decline-bench-press-barbell",
+    "Decline_Crunch": "decline-crunch",
+    "Decline_Push-Up": "decline-push-up",
+    "Deficit_Deadlift": "deficit-deadlift",
+    "Donkey_Calf_Raises": "donkey-calf-raise",
+    "Double_Kettlebell_Jerk": "double-kettlebell-jerk",
+    "Double_Kettlebell_Push_Press": "double-kettlebell-push-press",
+    "Drag_Curl": "drag-curl",
+    "Dumbbell_Bench_Press": "db-bench-press",
+    "Dumbbell_Bicep_Curl": "bicep-curl",
+    "Dumbbell_Floor_Press": "dumbbell-floor-press",
+    "Dumbbell_Lunges": "db-lunge",
+    "Dumbbell_Shoulder_Press": "seated-db-press",
+    "Dumbbell_Shrug": "db-shrug",
+    "Dumbbell_Side_Bend": "dumbbell-side-bend",
+    "Dumbbell_Squat": "db-squat",
+    "EZ-Bar_Curl": "ez-bar-curl",
+    "Elliptical_Trainer": "elliptical-trainer",
+    "Floor_Press": "floor-press",
+    "Flutter_Kicks": "flutter-kicks",
+    "Front_Squat_Clean_Grip": "front-squat",
+    "Glute_Kickback": "glute-kickback",
+    "Goblet_Squat": "goblet-squat",
+    "Good_Morning": "good-morning",
+    "Hack_Squat": "hack-squat",
+    "Handstand_Push-Ups": "handstand-push-ups",
+    "Hanging_Leg_Raise": "hanging-leg-raise",
+    "Hanging_Pike": "hanging-pike",
+    "Incline_Dumbbell_Curl": "incline-db-curl",
+    "Incline_Dumbbell_Press": "incline-db-press",
+    "Incline_Hammer_Curls": "incline-hammer-curl",
+    "Incline_Push-Up": "incline-push-ups",
+    "Jackknife_Sit-Up": "jackknife-sit-up",
+    "Kettlebell_Halo": "kettlebell-halo",
+    "Kettlebell_Pistol_Squat": "kettlebell-pistol-squat",
+    "Kettlebell_Sumo_High_Pull": "kettlebell-sumo-high-pull",
+    "Leg_Extensions": "leg-extension",
+    "Leg_Press": "leg-press",
+    "Lying_Leg_Curls": "leg-curl",
+    "Machine_Bicep_Curl": "machine-bicep-curl",
+    "Machine_Preacher_Curls": "machine-preacher-curl",
+    "Machine_Triceps_Extension": "machine-triceps-extension",
+    "One-Arm_Kettlebell_Floor_Press": "one-arm-kettlebell-floor-press",
+    "One-Arm_Kettlebell_Push_Press": "one-arm-kettlebell-push-press",
+    "One-Arm_Kettlebell_Row": "one-arm-kettlebell-row",
+    "One-Arm_Kettlebell_Swings": "one-arm-kettlebell-swing",
+    "One_Arm_Dumbbell_Preacher_Curl": "one-arm-dumbbell-preacher-curl",
+    "One_Arm_Lat_Pulldown": "one-arm-lat-pulldown",
+    "Overhead_Squat": "overhead-squat",
+    "Plank": "plank",
+    "Plate_Pinch": "plate-pinch",
+    "Plyo_Push-up": "plyo-push-up",
+    "Pullups": "pull-up",
+    "Push-Ups_With_Feet_Elevated": "decline-push-up",
+    "Push_Press": "push-press",
+    "Pushups": "push-up",
+    "Reverse_Crunch": "reverse-crunches",
+    "Reverse_Grip_Bent-Over_Rows": "reverse-grip-bent-over-row",
+    "Ring_Dips": "ring-dips",
+    "Romanian_Deadlift": "romanian-deadlift",
+    "Russian_Twist": "russian-twist",
+    "Seated_Cable_Rows": "seated-cable-row",
+    "Seated_Calf_Raise": "seated-calf-raise",
+    "Seated_Dumbbell_Curl": "seated-dumbbell-curl",
+    "Seated_Dumbbell_Press": "seated-db-press",
+    "Seated_Leg_Curl": "seated-leg-curl",
+    "Side_Lateral_Raise": "lateral-raise",
+    "Single_Leg_Glute_Bridge": "single-leg-glute-bridge",
+    "Smith_Machine_Bench_Press": "smith-machine-bench-press",
+    "Smith_Machine_Bent_Over_Row": "smith-machine-bent-over-row",
+    "Smith_Machine_Calf_Raise": "smith-machine-calf-raise",
+    "Smith_Machine_Incline_Bench_Press": "smith-machine-incline-bench-press",
+    "Smith_Machine_Squat": "smith-machine-squat",
+    "Smith_Machine_Upright_Row": "smith-machine-upright-row",
+    "Standing_Calf_Raises": "standing-calf-raise",
+    "Straight-Arm_Pulldown": "straight-arm-pulldown",
+    "Sumo_Deadlift": "sumo-deadlift",
+    "Svend_Press": "svend-press",
+    "Weighted_Pull_Ups": "weighted-pull-up",
+    "Wide-Grip_Lat_Pulldown": "lat-pulldown",
+    "Worlds_Greatest_Stretch": "worlds-greatest-stretch",
+    "Wrist_Roller": "wrist-roller",
+    "Zercher_Squats": "zercher-squat",
+    "Zottman_Curl": "zottman-curl"
+  },
+  "musclewiki": {
+    "Barbell_Bench_Press_-_Medium_Grip": "barbell-bench-press",
+    "Barbell_Curl": "barbell-curl",
+    "Barbell_Deadlift": "barbell-deadlift",
+    "Barbell_Full_Squat": "barbell-squat",
+    "Barbell_Hip_Thrust": "barbell-hip-thrust",
+    "Barbell_Incline_Bench_Press_-_Medium_Grip": "barbell-incline-bench-press",
+    "Barbell_Shrug": "barbell-shrug",
+    "Barbell_Squat": "barbell-squat",
+    "Bent_Over_Barbell_Row": "barbell-bent-over-row",
+    "Bent_Over_Two-Dumbbell_Row_With_Palms_In": "dumbbell-row-bilateral",
+    "Bodyweight_Squat": "bodyweight-squat",
+    "Butt_Lift_Bridge": "glute-bridge",
+    "Close-Grip_Barbell_Bench_Press": "barbell-close-grip-bench-press",
+    "Dead_Bug": "dead-bug",
+    "Decline_Barbell_Bench_Press": "barbell-decline-bench-press",
+    "Dumbbell_Bench_Press": "dumbbell-bench-press",
+    "Dumbbell_Bicep_Curl": "dumbbell-curl",
+    "Dumbbell_Shoulder_Press": "dumbbell-shoulder-press",
+    "Dumbbell_Shrug": "dumbbell-shrug",
+    "Front_Two-Dumbbell_Raise": "dumbbell-front-raise",
+    "Goblet_Squat": "dumbbell-goblet-squat",
+    "Hammer_Curls": "dumbbell-hammer-curl",
+    "Incline_Dumbbell_Curl": "dumbbell-incline-curl",
+    "Incline_Dumbbell_Press": "dumbbell-incline-bench-press",
+    "Inverted_Row": "inverted-row",
+    "Leg_Extensions": "machine-leg-extension",
+    "Leg_Press": "machine-leg-press",
+    "Lying_Dumbbell_Tricep_Extension": "dumbbell-skullcrusher",
+    "One-Arm_Dumbbell_Row": "dumbbell-single-arm-row",
+    "Plank": "forearm-plank",
+    "Pullups": "pull-ups",
+    "Pushups": "push-up",
+    "Romanian_Deadlift": "barbell-romanian-deadlift",
+    "Seated_Cable_Rows": "machine-seated-cable-row",
+    "Seated_Leg_Curl": "machine-seated-leg-curl",
+    "Side_Bridge": "elbow-side-plank",
+    "Side_Lateral_Raise": "dumbbell-lateral-raise",
+    "Single_Leg_Glute_Bridge": "single-leg-glute-bridge",
+    "Standing_Dumbbell_Triceps_Extension": "dumbbell-overhead-tricep-extension",
+    "Standing_Military_Press": "barbell-overhead-press",
+    "Sumo_Deadlift": "barbell-sumo-deadlift",
+    "Triceps_Pushdown_-_Rope_Attachment": "cable-rope-pushdown",
+    "Wide-Grip_Lat_Pulldown": "machine-pulldown"
+  },
+  "chinese": {
+    "Barbell_Bench_Press_-_Medium_Grip": [
+      "杠铃平板卧推",
+      "卧推",
+      "ganglingwotui"
+    ],
+    "Barbell_Deadlift": [
+      "杠铃硬拉",
+      "传统硬拉",
+      "yingla"
+    ],
+    "Barbell_Squat": [
+      "杠铃后蹲",
+      "杠铃深蹲",
+      "ganglingshendun"
+    ],
+    "Barbell_Full_Squat": [
+      "杠铃全幅深蹲",
+      "全深蹲"
+    ],
+    "Front_Barbell_Squat": [
+      "交叉握杠铃前蹲",
+      "交叉臂前蹲"
+    ],
+    "Pullups": [
+      "正握引体向上",
+      "引体向上",
+      "yintixiangshang",
+      "ytxs"
+    ],
+    "Chin-Up": [
+      "反握引体向上",
+      "反手引体"
+    ],
+    "Dumbbell_Bench_Press": [
+      "哑铃平板卧推",
+      "哑铃卧推",
+      "yalingwotui"
+    ],
+    "Leg_Press": [
+      "器械腿举",
+      "倒蹬",
+      "tuiju"
+    ],
+    "Leg_Extensions": [
+      "器械腿屈伸",
+      "坐姿腿伸展",
+      "tuiqushen"
+    ],
+    "Seated_Leg_Curl": [
+      "坐姿腿弯举",
+      "腿弯举",
+      "tuiwanju"
+    ],
+    "Lying_Leg_Curls": [
+      "俯卧腿弯举",
+      "卧姿腿弯举"
+    ],
+    "Seated_Cable_Rows": [
+      "坐姿绳索划船",
+      "坐姿划船",
+      "zuozihuachuan"
+    ],
+    "Bent_Over_Barbell_Row": [
+      "俯身杠铃划船",
+      "杠铃划船",
+      "ganglinghuachuan"
+    ],
+    "One-Arm_Dumbbell_Row": [
+      "单臂哑铃划船",
+      "单手哑铃划船",
+      "danbiyalinghuachuan"
+    ],
+    "Standing_Military_Press": [
+      "站姿杠铃推举",
+      "军式推举"
+    ],
+    "Dumbbell_Shoulder_Press": [
+      "坐姿哑铃肩推",
+      "哑铃推肩",
+      "yalingtuijian"
+    ],
+    "Seated_Dumbbell_Press": [
+      "坐姿哑铃推举",
+      "肩上推举"
+    ],
+    "Romanian_Deadlift": [
+      "杠铃罗马尼亚硬拉",
+      "罗马尼亚硬拉",
+      "rdl"
+    ],
+    "Sumo_Deadlift": [
+      "相扑硬拉",
+      "xiangpuyingla"
+    ],
+    "Barbell_Hip_Thrust": [
+      "杠铃臀推",
+      "臀推",
+      "tuntui"
+    ],
+    "Barbell_Glute_Bridge": [
+      "杠铃臀桥",
+      "负重臀桥"
+    ],
+    "Single_Leg_Glute_Bridge": [
+      "单腿臀桥",
+      "单侧臀桥"
+    ],
+    "Side_Bridge": [
+      "侧向肘撑",
+      "侧平板支撑",
+      "cepingban"
+    ],
+    "Dead_Bug": [
+      "死虫式",
+      "死虫",
+      "sichongshi"
+    ],
+    "Crunches": [
+      "仰卧卷腹",
+      "卷腹",
+      "juanfu"
+    ],
+    "Russian_Twist": [
+      "俄罗斯转体",
+      "坐姿转体",
+      "eluosizhuanti"
+    ],
+    "Ab_Roller": [
+      "健腹轮滚动",
+      "健腹轮",
+      "jianfulun"
+    ],
+    "Dumbbell_Flyes": [
+      "哑铃飞鸟",
+      "平板飞鸟"
+    ],
+    "Incline_Dumbbell_Press": [
+      "上斜哑铃卧推",
+      "上斜卧推"
+    ],
+    "Barbell_Incline_Bench_Press_-_Medium_Grip": [
+      "上斜杠铃卧推",
+      "上斜卧推"
+    ],
+    "Decline_Barbell_Bench_Press": [
+      "下斜杠铃卧推",
+      "下斜卧推"
+    ],
+    "Close-Grip_Barbell_Bench_Press": [
+      "窄握杠铃卧推",
+      "窄握卧推"
+    ],
+    "Dumbbell_Lunges": [
+      "哑铃弓步",
+      "哑铃箭步蹲",
+      "yalinggongbu"
+    ],
+    "Dumbbell_Rear_Lunge": [
+      "哑铃后撤弓步",
+      "哑铃反向弓步"
+    ],
+    "Goblet_Squat": [
+      "哑铃高脚杯深蹲",
+      "杯式深蹲"
+    ],
+    "Barbell_Curl": [
+      "杠铃弯举",
+      "ganglingwanju"
+    ],
+    "Hammer_Curls": [
+      "哑铃锤式弯举",
+      "锤式弯举"
+    ],
+    "Incline_Dumbbell_Curl": [
+      "上斜哑铃弯举"
+    ],
+    "Standing_Dumbbell_Calf_Raise": [
+      "站姿哑铃提踵",
+      "哑铃提踵"
+    ],
+    "Seated_Calf_Raise": [
+      "坐姿提踵",
+      "提踵",
+      "tizhong"
+    ],
+    "Front_Two-Dumbbell_Raise": [
+      "双臂哑铃前平举",
+      "前平举"
+    ],
+    "Dumbbell_Shrug": [
+      "哑铃耸肩",
+      "耸肩"
+    ],
+    "Barbell_Shrug": [
+      "杠铃耸肩",
+      "耸肩"
+    ],
+    "Triceps_Pushdown_-_Rope_Attachment": [
+      "绳索肱三头肌下压",
+      "绳索下压"
+    ],
+    "Cable_Crunch": [
+      "绳索卷腹",
+      "跪姿绳索卷腹"
+    ],
+    "Cable_Crossover": [
+      "绳索交叉夹胸",
+      "绳索夹胸"
+    ],
+    "One-Arm_Kettlebell_Swings": [
+      "单臂壶铃摆荡",
+      "壶铃摇摆"
+    ],
+    "Push_Press": [
+      "借力推举",
+      "借力肩推"
+    ],
+    "Inverted_Row": [
+      "反向划船",
+      "自重划船"
+    ],
+    "Box_Jump_Multiple_Response": [
+      "连续跳箱",
+      "跳箱",
+      "tiaoxiang"
+    ],
+    "Superman": [
+      "俯卧超人式",
+      "超人式"
+    ],
+    "Incline_Push-Up": [
+      "上斜俯卧撑",
+      "高位俯卧撑"
+    ],
+    "Decline_Push-Up": [
+      "下斜俯卧撑",
+      "脚抬高俯卧撑"
+    ],
+    "Bench_Dips": [
+      "凳上臂屈伸",
+      "凳上反向臂屈伸"
+    ]
+  }
+}

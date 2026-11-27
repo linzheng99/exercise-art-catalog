@@ -1,6 +1,7 @@
 import { access, copyFile, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mergeReferenceLibrary } from './library.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const records = join(project, 'sources', 'exercises');
@@ -51,11 +52,12 @@ async function readExercise(filename) {
 const exercises = await Promise.all(names.map(readExercise));
 exercises.sort((first, second) => Number(Boolean(second.animation)) - Number(Boolean(first.animation)));
 if (!exercises.some(({ id }) => id === 'front-squat')) throw new Error('首页需要杠铃前蹲插画');
+const catalog = await mergeReferenceLibrary(exercises);
 
 await rm(output, { recursive: true, force: true });
 await cp(join(project, 'site'), output, { recursive: true });
 await mkdir(join(output, 'assets'), { recursive: true });
 const paths = exercises.flatMap(({ artwork: cover, animation }) => [cover, animation].filter(Boolean));
 await Promise.all(paths.map((path) => copyFile(join(artwork, path.slice('assets/'.length)), join(output, path))));
-await writeFile(join(output, 'manifest.json'), `${JSON.stringify({ schema_version: 1, exercises }, null, 2)}\n`);
-console.log(`已构建 ${exercises.length} 个动作，输出到 dist/`);
+await writeFile(join(output, 'manifest.json'), `${JSON.stringify(catalog)}\n`);
+console.log(`已构建 ${catalog.exercises.length} 个动作（${exercises.length} 个带插画），输出到 dist/`);

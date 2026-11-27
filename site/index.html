@@ -47,6 +47,10 @@
           <h2 id="catalog-title">动作图鉴</h2>
           <p id="result-count" role="status">正在加载动作</p>
         </div>
+        <div class="catalog-scope" id="catalog-scope" role="group" aria-label="浏览范围" hidden>
+          <button id="scope-all" class="scope-button" type="button" aria-pressed="true">全部动作</button>
+          <button id="scope-artwork" class="scope-button" type="button" aria-pressed="false">有插画</button>
+        </div>
         <div class="toolbar" id="toolbar" hidden>
           <label class="search-field">
             <span class="search-icon" aria-hidden="true"></span>
@@ -62,9 +66,25 @@
               <span class="sr-only">筛选器械</span>
               <select id="equipment"><option value="">全部器械</option></select>
             </label>
+            <label class="select-field">
+              <span class="sr-only">筛选来源</span>
+              <select id="source"><option value="">全部来源</option></select>
+            </label>
           </div>
         </div>
         <ul class="exercise-grid" id="exercise-grid" aria-label="动作列表"></ul>
+        <section class="reference-section" id="reference-section" aria-labelledby="reference-title" hidden>
+          <div class="reference-heading">
+            <h3 id="reference-title" tabindex="-1">动作资料</h3>
+            <p id="reference-count"></p>
+          </div>
+          <ul class="reference-list" id="reference-list"></ul>
+          <nav class="reference-pagination" id="reference-pagination" aria-label="动作资料翻页" hidden>
+            <button class="button button-secondary" id="reference-previous" type="button">上一页</button>
+            <span id="reference-page" role="status"></span>
+            <button class="button button-secondary" id="reference-next" type="button">下一页</button>
+          </nav>
+        </section>
         <div class="catalog-message" id="empty-state" hidden>
           <p>没有找到符合条件的动作。</p>
           <button class="button button-secondary" id="reset" type="button">清除筛选</button>
@@ -74,6 +94,12 @@
           <button class="button button-secondary" id="retry" type="button">重新加载</button>
         </div>
         <noscript><p>请启用 JavaScript 浏览图鉴，或<a href="./manifest.json">查看动作数据</a>。</p></noscript>
+      </section>
+      <section class="catalog-origins" aria-labelledby="origins-title">
+        <h2 id="origins-title">原站动作库</h2>
+        <a href="https://yuhonas.github.io/free-exercise-db/" lang="en">Free Exercise DB</a>
+        <a href="https://musclewiki.com/exercises" lang="en">MuscleWiki</a>
+        <a href="https://exercise-dataset.com/" lang="en">RepDB</a>
       </section>
     </main>
 
@@ -100,6 +126,16 @@
       </li>
     </template>
 
+    <template id="reference-template">
+      <li>
+        <button class="reference-row" type="button" aria-haspopup="dialog">
+          <span class="reference-name"><span class="reference-name-primary"></span><span class="reference-name-english" lang="en"></span></span>
+          <span class="reference-meta"></span>
+          <span class="reference-sources" lang="en"></span>
+        </button>
+      </li>
+    </template>
+
     <dialog class="detail-dialog" id="detail" aria-labelledby="detail-title">
       <div class="detail-panel">
         <header class="detail-header">
@@ -110,7 +146,7 @@
           <button class="close-button" id="detail-close" type="button" aria-label="关闭动作详情" autofocus><i aria-hidden="true"></i></button>
         </header>
         <div class="detail-body">
-          <div class="detail-media">
+          <div class="detail-media" id="detail-media">
             <figure class="detail-art">
               <img id="detail-image" alt="">
             </figure>
@@ -128,9 +164,10 @@
               <div><dt>动作类型</dt><dd id="detail-type"></dd></div>
               <div class="detail-secondary" hidden><dt>辅助肌群</dt><dd id="detail-secondary"></dd></div>
             </dl>
-            <h3>动作步骤</h3>
+            <h3 id="detail-steps-title">动作步骤</h3>
             <ol id="detail-steps"></ol>
-            <h3>常见错误</h3>
+            <p class="detail-empty-steps" id="detail-empty-steps" hidden>请在下方动作参考查看原站说明。</p>
+            <h3 id="detail-mistakes-title">常见错误</h3>
             <ul id="detail-mistakes"></ul>
             <h3>动作参考</h3>
             <div class="detail-links" id="detail-sources"></div>
