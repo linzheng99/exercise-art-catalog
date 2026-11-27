@@ -17,13 +17,14 @@ let openedExercise;
 const normalize = (text) => text.normalize('NFKD').toLowerCase().replace(/\p{Mark}/gu, '');
 const compact = (text) => normalize(text).replace(/[^\p{Letter}\p{Number}]/gu, '');
 const assetURL = (path) => new URL(path, catalogURL).href;
+const exerciseMuscles = (item) => [item.muscle, ...(item.secondary_muscles ?? [])];
 
 function updateResults() {
   const terms = normalize(query.value).split(/\s+/u).map(compact).filter(Boolean);
   let visible = 0;
 
   for (const { item, card, searchTerms } of cards) {
-    const matchesMuscle = !muscleFilter.value || muscleFilter.value === item.muscle;
+    const matchesMuscle = !muscleFilter.value || exerciseMuscles(item).includes(muscleFilter.value);
     const matchesEquipment = !equipmentFilter.value || equipmentFilter.value === item.equipment;
     const matchesQuery = terms.every((term) => searchTerms.some((value) => value.includes(term)));
     card.hidden = !(matchesMuscle && matchesEquipment && matchesQuery);
@@ -47,7 +48,7 @@ function makeCard(item) {
   card.querySelector('.card-muscle').textContent = item.muscle;
   card.querySelector('.card-equipment').textContent = item.equipment;
   card.querySelector('.card-motion').hidden = !item.animation;
-  const searchTerms = [item.name, item.english_name, item.muscle, item.equipment, item.movement_type, ...item.aliases].map(compact);
+  const searchTerms = [item.name, item.english_name, item.equipment, item.movement_type, ...exerciseMuscles(item), ...item.aliases].map(compact);
   return { item, card, searchTerms };
 }
 
@@ -66,7 +67,7 @@ async function loadCatalog() {
     exercises = data.exercises;
     cards = exercises.map(makeCard);
     grid.replaceChildren(...cards.map(({ card }) => card));
-    fillFilter(muscleFilter, exercises.map((item) => item.muscle));
+    fillFilter(muscleFilter, exercises.flatMap(exerciseMuscles));
     fillFilter(equipmentFilter, exercises.map((item) => item.equipment));
     byId('toolbar').hidden = false;
     updateResults();
@@ -102,10 +103,18 @@ function showDetails(item) {
   byId('detail-english').textContent = item.english_name;
   byId('detail-description').textContent = item.description;
   byId('detail-muscle').textContent = item.muscle;
+  const secondary = item.secondary_muscles ?? [];
+  byId('detail-secondary').textContent = secondary.join('、');
+  byId('detail-secondary').parentElement.hidden = !secondary.length;
   byId('detail-equipment').textContent = item.equipment;
   byId('detail-type').textContent = item.movement_type;
-  byId('detail-source').href = item.source.url;
-  byId('detail-source').title = item.source.title;
+  byId('detail-sources').replaceChildren(...(item.sources ?? [item.source]).map(({ title, url }) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.rel = 'noreferrer';
+    link.textContent = title;
+    return link;
+  }));
   byId('download-image').href = assetURL(item.artwork);
   motionToggle.hidden = !item.animation;
   downloadAnimation.hidden = !item.animation;

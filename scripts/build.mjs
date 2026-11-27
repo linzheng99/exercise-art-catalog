@@ -7,6 +7,7 @@ const records = join(project, 'sources', 'exercises');
 const artwork = join(project, 'sources', 'artwork', 'previews');
 const output = join(project, 'dist');
 const names = (await readdir(records)).filter((name) => name.endsWith('.md')).sort();
+const splitTerms = (value = '') => value.split(/[、，,]/u).map((term) => term.trim()).filter(Boolean);
 
 async function readExercise(filename) {
   const raw = await readFile(join(records, filename), 'utf8');
@@ -16,10 +17,11 @@ async function readExercise(filename) {
   const body = (name) => sections.find((section) => section.split(/\r?\n/, 1)[0] === name) ?? '';
   const steps = [...body('动作步骤').matchAll(/^\d+\. (.+)$/gm)].map(([, step]) => step);
   const mistakes = [...body('常见错误').matchAll(/^- (.+)$/gm)].map(([, mistake]) => mistake);
-  const source = body('来源').match(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/);
+  const sources = [...body('来源').matchAll(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g)]
+    .map(([, title, url]) => ({ title, url }));
   const id = fields.get('动作标识')?.replaceAll('`', '');
   const required = ['英文名', '动作类型', '主要肌群', '器械'];
-  if (!heading.startsWith('# ') || !description || !id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || filename !== `${id}.md` || required.some((field) => !fields.get(field)) || !steps.length || !mistakes.length || !source) {
+  if (!heading.startsWith('# ') || !description || !id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || filename !== `${id}.md` || required.some((field) => !fields.get(field)) || !steps.length || !mistakes.length || !sources.length) {
     throw new Error(`动作档案不完整或格式有误 ${filename}`);
   }
 
@@ -31,16 +33,18 @@ async function readExercise(filename) {
     id,
     name: heading.slice(2),
     english_name: fields.get('英文名'),
-    aliases: [fields.get('中文别名'), fields.get('搜索词')].filter(Boolean).flatMap((value) => value.split(/[、，,]/u).map((term) => term.trim())),
+    aliases: [fields.get('中文别名'), fields.get('搜索词')].flatMap(splitTerms),
     description,
     muscle: fields.get('主要肌群'),
+    secondary_muscles: splitTerms(fields.get('辅助肌群')),
     equipment: fields.get('器械'),
     movement_type: fields.get('动作类型'),
     artwork: `assets/${coverName}`,
     animation: hasAnimation ? `assets/${animationName}` : null,
     steps,
     mistakes,
-    source: { title: source[1], url: source[2] },
+    source: sources[0],
+    sources,
   };
 }
 
