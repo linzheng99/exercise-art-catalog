@@ -7,9 +7,10 @@
 | 动作标识 | `glute-bridge` |
 | 英文名 | Glute Bridge |
 | 中文别名 | 臀桥、仰卧臀桥 |
+| 搜索词 | tunqiao、zizhongtunqiao、tq、hip bridge |
 | 动作类型 | 髋伸 |
 | 主要肌群 | 臀肌 |
-| 器械 | 无 |
+| 器械 | 无器械 |
 
 ## 动作步骤
 
@@ -24,7 +25,7 @@
 
 ## 插画
 
-当前状态为待制作。两帧使用同一侧视机位，保留头、肩、髋、膝和双脚的轮廓，并用橙色标出可见的臀肌。
+已有[封面样图](../artwork/previews/glute-bridge-cover.png)和[循环 GIF 样片](../artwork/previews/glute-bridge-loop.gif)。起始和顶端使用同一侧视机位，保留头、肩、髋、膝和双脚的轮廓，并用橙色标出可见的臀肌。
 
 | 帧 | 画面 |
 | --- | --- |

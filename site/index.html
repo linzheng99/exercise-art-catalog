@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="description" content="用透明 3D 插画看清训练姿势和主要肌群。按动作名称、器械或肌群查找训练动作。">
+    <link rel="icon" href="./assets/favicon.png" type="image/png">
+    <link rel="stylesheet" href="./styles.css">
+    <title>运动动作图鉴 · Exercise Art Catalog</title>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <header class="page-header">
+      <div class="shell masthead">
+        <a class="wordmark" href="#top" aria-label="运动动作图鉴首页">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span lang="en">Exercise Art</span>
+        </a>
+        <nav aria-label="主导航">
+          <a href="#catalog">动作图鉴</a>
+          <a href="https://github.com/linzheng99/exercise-art-catalog" lang="en">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="shell" id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">看清每个<br><em>训练动作。</em></h1>
+          <p>用 3D 插画看清动作姿势，<br class="hero-break">跟着橙色高亮找到主要发力肌群。</p>
+          <a class="button button-primary" href="#catalog">浏览动作</a>
+        </div>
+        <figure class="hero-figure">
+          <div class="art-grid" aria-hidden="true"></div>
+          <img src="./assets/front-squat-cover.png" width="1254" height="1254" alt="杠铃架在肩前的深蹲姿势，橙色标出大腿前侧" fetchpriority="high">
+          <figcaption>
+            <span>杠铃前蹲</span>
+            <span lang="en">Front Squat</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+        <div class="section-heading">
+          <h2 id="catalog-title">动作图鉴</h2>
+          <p id="result-count" role="status">正在加载动作</p>
+        </div>
+        <div class="toolbar" id="toolbar" hidden>
+          <label class="search-field">
+            <span class="search-icon" aria-hidden="true"></span>
+            <span class="sr-only">搜索动作</span>
+            <input id="search" type="search" placeholder="搜索动作名称、别名或拼音" autocomplete="off">
+          </label>
+          <div class="selects">
+            <label class="select-field">
+              <span class="sr-only">筛选肌群</span>
+              <select id="muscle"><option value="">全部肌群</option></select>
+            </label>
+            <label class="select-field">
+              <span class="sr-only">筛选器械</span>
+              <select id="equipment"><option value="">全部器械</option></select>
+            </label>
+          </div>
+        </div>
+        <ul class="exercise-grid" id="exercise-grid" aria-label="动作列表"></ul>
+        <div class="catalog-message" id="empty-state" hidden>
+          <p>没有找到符合条件的动作。</p>
+          <button class="button button-secondary" id="reset" type="button">清除筛选</button>
+        </div>
+        <div class="catalog-message" id="error-state" hidden>
+          <p>动作目录暂时无法加载。</p>
+          <button class="button button-secondary" id="retry" type="button">重新加载</button>
+        </div>
+        <noscript><p>请启用 JavaScript 浏览图鉴，或<a href="./manifest.json">查看动作数据</a>。</p></noscript>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <div class="shell footer-content">
+        <p>运动动作图鉴</p>
+        <div>
+          <a href="./manifest.json" download="exercise-art-catalog.json">下载目录 JSON</a>
+          <a href="https://github.com/linzheng99/exercise-art-catalog">项目仓库</a>
+        </div>
+      </div>
+    </footer>
+
+    <template id="exercise-template">
+      <li>
+        <button class="exercise-card" type="button">
+          <span class="card-visual"><img alt="" decoding="async" loading="lazy"></span>
+          <span class="card-copy">
+            <span class="card-name"></span>
+            <span class="card-english" lang="en"></span>
+            <span class="card-meta"><span class="card-muscle"></span><span class="card-equipment"></span><span class="card-motion" hidden><i class="play-icon" aria-hidden="true"></i>动图</span></span>
+          </span>
+        </button>
+      </li>
+    </template>
+
+    <dialog class="detail-dialog" id="detail" aria-labelledby="detail-title">
+      <div class="detail-panel">
+        <header class="detail-header">
+          <div>
+            <h2 id="detail-title"></h2>
+            <p class="detail-english" id="detail-english" lang="en"></p>
+          </div>
+          <button class="close-button" id="detail-close" type="button" aria-label="关闭动作详情" autofocus><i aria-hidden="true"></i></button>
+        </header>
+        <div class="detail-body">
+          <div class="detail-media">
+            <figure class="detail-art">
+              <img id="detail-image" alt="">
+            </figure>
+            <div class="detail-actions">
+              <button class="button button-primary" id="motion-toggle" type="button" hidden aria-pressed="false"><i class="play-icon" aria-hidden="true"></i><span>播放动图</span></button>
+              <a class="button button-secondary" id="download-image" download>下载插画</a>
+              <a class="button button-secondary" id="download-animation" hidden download>下载 GIF</a>
+            </div>
+          </div>
+          <div class="detail-copy">
+            <p id="detail-description"></p>
+            <dl class="detail-facts">
+              <div><dt>主要肌群</dt><dd id="detail-muscle"></dd></div>
+              <div><dt>所需器械</dt><dd id="detail-equipment"></dd></div>
+              <div><dt>动作类型</dt><dd id="detail-type"></dd></div>
+            </dl>
+            <h3>动作步骤</h3>
+            <ol id="detail-steps"></ol>
+            <h3>常见错误</h3>
+            <ul id="detail-mistakes"></ul>
+            <div class="detail-links"><a id="detail-source" rel="noreferrer">动作参考</a><button class="text-button" id="copy-link" type="button">复制动作链接</button></div>
+            <p class="detail-status" id="detail-status" role="status"></p>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>
