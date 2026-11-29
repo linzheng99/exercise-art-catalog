@@ -27,6 +27,8 @@
 
 示范下蹲底部姿势，使用[封面样图](../artwork/previews/front-squat-cover.png)。
 
+[查看循环动图](../artwork/previews/front-squat-loop.gif)
+
 ## 来源
 
 动作形式参考 [StrengthLog · Front Squat](https://www.strengthlog.com/front-squat/)。

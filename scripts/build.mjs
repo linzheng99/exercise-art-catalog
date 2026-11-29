@@ -1,14 +1,28 @@
-import { access, copyFile, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mergeReferenceLibrary } from './library.mjs';
+import { prepareAnimation } from './animation-assets.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const records = join(project, 'sources', 'exercises');
 const artwork = join(project, 'sources', 'artwork', 'previews');
-const output = join(project, 'dist');
+const output = join(project, '.generated', 'public');
+const animationCache = join(project, '.generated', 'animation-cache');
 const names = (await readdir(records)).filter((name) => name.endsWith('.md')).sort();
+const artworkFiles = new Set(await readdir(artwork));
 const splitTerms = (value = '') => value.split(/[、，,]/u).map((term) => term.trim()).filter(Boolean);
+
+function withArtwork(item) {
+  const cover = `${item.id}-cover.png`;
+  const loop = `${item.id}-loop.gif`;
+  if (artworkFiles.has(loop) && !artworkFiles.has(cover)) throw new Error(`动图缺少封面 ${item.id}`);
+  return {
+    ...item,
+    artwork: artworkFiles.has(cover) ? `assets/${cover}` : null,
+    animation: artworkFiles.has(loop) ? `assets/${loop}` : null,
+  };
+}
 
 async function readExercise(filename) {
   const raw = await readFile(join(records, filename), 'utf8');
@@ -26,11 +40,8 @@ async function readExercise(filename) {
     throw new Error(`动作档案不完整或格式有误 ${filename}`);
   }
 
-  const coverName = `${id}-cover.png`;
-  const animationName = `${id}-loop.gif`;
-  await access(join(artwork, coverName));
-  const hasAnimation = await access(join(artwork, animationName)).then(() => true, () => false);
-  return {
+  if (!artworkFiles.has(`${id}-cover.png`)) throw new Error(`动作档案缺少封面 ${id}`);
+  return withArtwork({
     id,
     name: heading.slice(2),
     english_name: fields.get('英文名'),
@@ -40,24 +51,37 @@ async function readExercise(filename) {
     secondary_muscles: splitTerms(fields.get('辅助肌群')),
     equipment: fields.get('器械'),
     movement_type: fields.get('动作类型'),
-    artwork: `assets/${coverName}`,
-    animation: hasAnimation ? `assets/${animationName}` : null,
     steps,
     mistakes,
     source: sources[0],
     sources,
-  };
+  });
 }
 
 const exercises = await Promise.all(names.map(readExercise));
 exercises.sort((first, second) => Number(Boolean(second.animation)) - Number(Boolean(first.animation)));
 if (!exercises.some(({ id }) => id === 'front-squat')) throw new Error('首页需要杠铃前蹲插画');
 const catalog = await mergeReferenceLibrary(exercises);
+catalog.exercises = catalog.exercises.map(withArtwork);
+
+const animationFiles = [];
+const animatedExercises = catalog.exercises.filter(({ animation }) => animation);
+const encodingConcurrency = 4;
+for (let offset = 0; offset < animatedExercises.length; offset += encodingConcurrency) {
+  const batch = animatedExercises.slice(offset, offset + encodingConcurrency);
+  await Promise.all(batch.map(async (item) => {
+    const { animationFormats, files } = await prepareAnimation(item.animation, artwork, animationCache);
+    item.animation_formats = animationFormats;
+    animationFiles.push(...files);
+  }));
+}
 
 await rm(output, { recursive: true, force: true });
-await cp(join(project, 'site'), output, { recursive: true });
+await cp(join(project, 'public'), output, { recursive: true });
 await mkdir(join(output, 'assets'), { recursive: true });
-const paths = exercises.flatMap(({ artwork: cover, animation }) => [cover, animation].filter(Boolean));
-await Promise.all(paths.map((path) => copyFile(join(artwork, path.slice('assets/'.length)), join(output, path))));
+const covers = catalog.exercises.flatMap(({ artwork: cover }) => cover ? [[cover, join(artwork, cover.slice('assets/'.length))]] : []);
+await Promise.all([...covers, ...animationFiles].map(([path, source]) => copyFile(source, join(output, path))));
 await writeFile(join(output, 'manifest.json'), `${JSON.stringify(catalog)}\n`);
-console.log(`已构建 ${catalog.exercises.length} 个动作（${exercises.length} 个带插画），输出到 dist/`);
+const illustrated = catalog.exercises.filter(({ artwork }) => artwork).length;
+const animated = catalog.exercises.filter(({ animation }) => animation).length;
+console.log(`已生成 ${catalog.exercises.length} 个动作（${illustrated} 个带插画、${animated} 个带动图）的站点数据`);

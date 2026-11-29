@@ -2,23 +2,81 @@
 
 一个运动动作图鉴，收录训练肌群、器械和动作参考。原创图使用灰白 3D 人体，并用橙色标出重点训练部位。
 
-官网收录 884 条动作资料，其中 9 条有原创插画，自重臀桥另有可播放和下载的 GIF。
+884 个动作均有透明 PNG 封面，其中 796 个动态动作配有循环动图，88 个静态保持动作使用单张封面。插画、动图与提示词按 111 个批次记录。运行 `npm run artwork:queue` 可核对素材覆盖情况。[批次记录](sources/artwork/previews/README.md)
 
 ## 图鉴内容
 
-- **查找动作**　按动作名称、肌群、器械或来源搜索和筛选，资料列表分页显示。
-- **查看动作**　有插画的条目提供中文步骤和常见错误。Free Exercise DB 批量条目提供来源的英文步骤，其他来源的精选条目可从详情打开原站演示。
+- **查找动作**　按动作名称、肌群、器械或来源搜索和筛选，结果每页显示 24 个动作。
+- **查看动作**　原创动作档案提供中文步骤和常见错误。Free Exercise DB 批量条目保留英文步骤，其他来源的精选条目可从详情打开原站演示。
 - **复用插画**　可下载透明 PNG。目录提供 JSON，其中的插画与动图路径相对于目录文件解析。
+
+## 在其他项目按需加载素材
+
+同一个 `id` 对应两种独立素材。`artwork` 是静态透明封面，用于列表、搜索结果和初次打开详情。`animation` 是可选的循环 GIF，用户点播放时再设置地址。`animation_formats` 提供各可用动图格式的 `path`、`bytes`、`width` 和 `height`。同一段动图有较小的 WebP 时，浏览器用 WebP 优先播放并保留 GIF 兼容途径。静态保持动作只有封面。
+
+```js
+// manifestURL 是清单的完整 URL。item 来自清单的 exercises，可在项目启动时读取一次。
+function mountExercisePreview(container, item, manifestURL) {
+  if (!item?.artwork) {
+    container.replaceChildren();
+    return;
+  }
+
+  const picture = document.createElement("picture");
+  const image = document.createElement("img");
+  image.alt = item.name;
+  image.loading = "lazy";
+  image.src = new URL(item.artwork, manifestURL).href;
+  picture.append(image);
+  container.replaceChildren(picture);
+
+  if (!item.animation) return;
+
+  const webp = item.animation_formats?.webp;
+  const source = webp ? document.createElement("source") : null;
+  if (source) source.type = "image/webp";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "播放动图";
+  button.setAttribute("aria-pressed", "false");
+  let playing = false;
+  button.addEventListener("click", () => {
+    playing = !playing;
+    if (playing && source && webp) {
+      source.srcset = new URL(webp.path, manifestURL).href;
+      picture.prepend(source);
+    } else {
+      source?.remove();
+    }
+    image.loading = "eager";
+    image.src = new URL(playing ? item.animation : item.artwork, manifestURL).href;
+    button.textContent = playing ? "停止动图" : "播放动图";
+    button.setAttribute("aria-pressed", String(playing));
+  });
+  container.append(button);
+}
+```
+
+素材路径相对于 `manifest.json` 解析。跨域读取清单时，发布端需允许调用方的来源。站点构建将 GIF 长边缩至目标尺寸 400 px，WebP 尽可能保持原尺寸，长边最多 640 px。只有体积更小且保留帧数、帧时长、循环设置与透明通道的版本才会发布，编码结果按原文件内容缓存。
 
 ## 本地运行
 
-构建使用 Node.js，本地预览使用 Python 3。
+使用 Node.js 22.14 或更高版本。前端使用 React、TypeScript 和 Vite。
 
 ```sh
+npm ci
 npm run dev
 ```
 
-打开 [http://127.0.0.1:4173](http://127.0.0.1:4173)。运行 `npm run build` 会合并 Markdown 与本地资料快照，并将网站和素材输出到 `dist/`。分享入口形如 `?exercise=glute-bridge`。
+打开 [http://127.0.0.1:4173](http://127.0.0.1:4173)。`npm run build` 合并 Markdown 与本地资料快照，再由 Vite 把网站和素材输出到 `dist/`。用 `npm run preview` 预览构建产物。分享入口形如 `?exercise=glute-bridge`。
+
+```sh
+npm run check
+npm test
+npm run test:e2e
+```
+
+首次运行端到端测试时，可用 `npx playwright install chromium` 安装浏览器。
 
 ## 文档
 
@@ -28,7 +86,7 @@ npm run dev
 | [自重臀桥](sources/exercises/glute-bridge.md) | 动作档案样例，含动作说明、插画分镜与技术参考 |
 | [杠铃前蹲](sources/exercises/front-squat.md) | 杠铃动作档案 |
 | [站姿哑铃弯举](sources/exercises/dumbbell-curl.md) | 哑铃动作档案 |
-| [插画与提示词](sources/artwork/previews/README.md) | 原创透明插画、臀桥循环 GIF 和生成提示词 |
+| [插画与提示词](sources/artwork/previews/README.md) | 各批次的原创透明插画、循环 GIF 和生成提示词 |
 
 ## 条目写法
 
@@ -38,6 +96,6 @@ npm run dev
 
 ## 动作来源
 
-- `sources/library/free-exercise-db.json` 保存 876 条公开文字记录和上游文件的 Git 对象摘要。原始字段包括动作名称、器械、肌群、类别、难度和英文步骤，站点构建时转换分类名称，并与 9 个原创条目合并。[Free Exercise DB](https://github.com/yuhonas/free-exercise-db) · [Unlicense](https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE.md)
+- `sources/library/free-exercise-db.json` 保存 876 条公开文字记录和上游文件的 Git 对象摘要。原始字段包括动作名称、器械、肌群、类别、难度和英文步骤。站点构建时转换分类名称，并与项目撰写的中文动作档案合并。[Free Exercise DB](https://github.com/yuhonas/free-exercise-db) · [Unlicense](https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE.md)
 - `sources/library/references.json` 维护常见动作的中文名称、检索词和已匹配的 MuscleWiki、RepDB 动作页。`sources/library/website-references.json` 收录两站各 4 个额外变式的简短中文介绍与原站链接。[MuscleWiki](https://musclewiki.com/exercises) · [RepDB](https://exercise-dataset.com/)
 - 原创插画条目的主要肌群指画面中强调的部位，其他参与肌群列在辅助肌群。第三方动作图、视频和整包数据各自遵循上游许可。[Free Exercise DB 图片说明](https://github.com/wrkout/exercises.json/blob/master/CONTRIBUTING.md#exercise-images) · [MuscleWiki 条款](https://musclewiki.com/terms) · [RepDB 数据许可](https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md)

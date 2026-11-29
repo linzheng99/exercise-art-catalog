@@ -28,6 +28,8 @@
 
 示范横杆拉至上胸附近的姿势，橙色标出背阔肌。 [查看插画](../artwork/previews/lat-pulldown-cover.png)
 
+[查看循环动图](../artwork/previews/lat-pulldown-loop.gif)
+
 ## 来源
 
 - [MuscleWiki](https://musclewiki.com/exercise/machine-pulldown)

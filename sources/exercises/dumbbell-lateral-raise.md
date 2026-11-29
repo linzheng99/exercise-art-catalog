@@ -28,6 +28,8 @@
 
 示范肩高附近的姿势，橙色标出三角肌中束。 [查看插画](../artwork/previews/dumbbell-lateral-raise-cover.png)
 
+[查看循环动图](../artwork/previews/dumbbell-lateral-raise-loop.gif)
+
 ## 来源
 
 - [MuscleWiki](https://musclewiki.com/exercise/dumbbell-lateral-raise)

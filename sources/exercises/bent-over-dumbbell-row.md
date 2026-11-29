@@ -28,6 +28,8 @@
 
 示范双肘向后的顶端姿势，插画重点标示背阔肌。 [查看插画](../artwork/previews/bent-over-dumbbell-row-cover.png)
 
+[查看循环动图](../artwork/previews/bent-over-dumbbell-row-loop.gif)
+
 ## 来源
 
 - [MuscleWiki](https://musclewiki.com/exercise/dumbbell-row-bilateral)

@@ -28,6 +28,8 @@
 
 示范下放阶段，橙色标出胸大肌。 [查看插画](../artwork/previews/push-up-cover.png)
 
+[查看循环动图](../artwork/previews/push-up-loop.gif)
+
 ## 来源
 
 - [MuscleWiki](https://musclewiki.com/exercise/push-up)

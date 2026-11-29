@@ -2,15 +2,24 @@ import { readFile } from 'node:fs/promises';
 
 const library = new URL('../sources/library/', import.meta.url);
 const projectIDs = {
+  'fedb-band-hip-adductions': 'Band_Hip_Adductions',
   'bent-over-dumbbell-row': 'Bent_Over_Two-Dumbbell_Row_With_Palms_In',
   'bodyweight-squat': 'Bodyweight_Squat',
+  'fedb-cable-hip-adduction': 'Cable_Hip_Adduction',
+  'fedb-dumbbell-lying-pronation': 'Dumbbell_Lying_Pronation',
+  'fedb-dumbbell-lying-supination': 'Dumbbell_Lying_Supination',
+  'fedb-dumbbell-seated-one-leg-calf-raise': 'Dumbbell_Seated_One-Leg_Calf_Raise',
   'dumbbell-curl': 'Dumbbell_Bicep_Curl',
   'dumbbell-lateral-raise': 'Side_Lateral_Raise',
   'forearm-plank': 'Plank',
   'front-squat': 'Front_Squat_Clean_Grip',
   'glute-bridge': 'Butt_Lift_Bridge',
+  'fedb-iron-cross': 'Iron_Cross',
   'lat-pulldown': 'Wide-Grip_Lat_Pulldown',
+  'fedb-lower-back-curl': 'Lower_Back_Curl',
+  'fedb-one-arm-kettlebell-swings': 'One-Arm_Kettlebell_Swings',
   'push-up': 'Pushups',
+  'fedb-push-press': 'Push_Press',
 };
 
 const muscles = {

@@ -27,6 +27,8 @@
 
 示范弯举过程中的屈肘姿势，使用[封面样图](../artwork/previews/dumbbell-curl-cover.png)。
 
+[查看循环动图](../artwork/previews/dumbbell-curl-loop.gif)
+
 ## 来源
 
 动作形式与主要肌群参考 [StrengthLog · Dumbbell Curl](https://www.strengthlog.com/dumbbell-curl/)。
