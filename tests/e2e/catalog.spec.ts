@@ -46,6 +46,10 @@ test("detail keeps history, keyboard focus, share URL and GIF download", async (
   await expect(page).toHaveURL(/\/exercise-art-catalog\/\?exercise=glute-bridge$/);
   await dialog.getByRole("button", { name: "播放动图" }).click();
   await expect(dialog.locator("#detail-image")).toHaveAttribute("src", /\/exercise-art-catalog\/assets\/glute-bridge-loop\.gif$/);
+  await expect(dialog.locator("#detail-steps")).toHaveAttribute("lang", "zh-CN");
+  await dialog.getByRole("button", { name: "English" }).click();
+  await expect(dialog.locator("#detail-steps")).toHaveAttribute("lang", "en");
+  await expect(dialog.getByRole("button", { name: "停止动图" })).toBeVisible();
   const download = page.waitForEvent("download");
   await dialog.getByRole("link", { name: "下载 GIF" }).click();
   expect((await download).suggestedFilename()).toBe("glute-bridge-loop.gif");
@@ -60,9 +64,31 @@ test("detail keeps history, keyboard focus, share URL and GIF download", async (
   await page.goForward();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("button", { name: "播放动图" })).toBeVisible();
+  await expect(dialog.locator("#detail-steps")).toHaveAttribute("lang", "zh-CN");
 
   await page.goto("./?exercise=fedb-barbell-curl");
-  await expect(page.getByRole("dialog", { name: "杠铃弯举" }).getByRole("heading", { name: "原文步骤（英文）" })).toBeVisible();
+  const curl = page.getByRole("dialog", { name: "杠铃弯举" });
+  const languages = curl.getByRole("group", { name: "动作步骤语言" });
+  const chinese = languages.getByRole("button", { name: "中文" });
+  const english = languages.getByRole("button", { name: "English" });
+  const steps = curl.locator("#detail-steps");
+  await expect(curl.getByRole("heading", { name: "动作步骤" })).toBeVisible();
+  await expect(chinese).toHaveAttribute("aria-pressed", "true");
+  await expect(steps).toHaveAttribute("lang", "zh-CN");
+  await expect(steps.getByRole("listitem").first()).toContainText(/\p{Script=Han}/u);
+  await english.press("Space");
+  await expect(english).toHaveAttribute("aria-pressed", "true");
+  await expect(steps).toHaveAttribute("lang", "en");
+  await expect(steps.getByRole("listitem").first()).toHaveText(
+    "Stand up with your torso upright while holding a barbell at a shoulder-width grip. The palm of your hands should be facing forward and the elbows should be close to the torso. This will be your starting position.",
+  );
+  await chinese.click();
+  await expect(steps).toHaveAttribute("lang", "zh-CN");
+
+  await page.goto("./?exercise=repdb-dead-bug-hold");
+  const reference = page.getByRole("dialog", { name: "死虫式静态保持" });
+  await expect(reference.getByText("请在下方动作参考查看原站说明。")).toBeVisible();
+  await expect(reference.getByRole("group", { name: "动作步骤语言" })).toHaveCount(0);
 });
 
 test("recover from a failed catalog request", async ({ page }) => {

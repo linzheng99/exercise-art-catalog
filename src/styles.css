@@ -156,6 +156,8 @@ figure, h1, h2, h3, p, dl, dd { margin: 0; }
 .detail-facts #detail-muscle { color: var(--accent); }
 .detail-facts .detail-secondary { grid-column: 1 / -1; }
 .detail-copy h3 { font-size: 16px; }
+.detail-steps-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.detail-steps-languages { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; }
 .detail-copy ol, .detail-copy ul { margin-block: 5px 14px; padding-inline-start: 21px; }
 .detail-copy ol { list-style: decimal; }
 .detail-copy ul { list-style: disc; }

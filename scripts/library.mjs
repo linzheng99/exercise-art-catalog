@@ -58,18 +58,18 @@ function additionalSources(id, { musclewiki, repdb }) {
   return sources;
 }
 
-function referenceExercise(raw, indexes) {
-  const chinese = indexes.chinese[raw.id];
+function referenceExercise(raw, indexes, { english, chinese }) {
+  const chineseNames = indexes.chinese[raw.id];
   const sources = additionalSources(raw.id, indexes);
   const translatedMuscles = [...new Set([...raw.primaryMuscles, ...raw.secondaryMuscles].map((name) => muscles[name] ?? name))];
   const id = `fedb-${raw.id.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 
   return {
     id,
-    name: chinese?.[0] ?? raw.name,
-    name_language: chinese ? 'zh-CN' : 'en',
+    name: chineseNames?.[0] ?? raw.name,
+    name_language: chineseNames ? 'zh-CN' : 'en',
     english_name: raw.name,
-    aliases: chinese?.slice(1) ?? [],
+    aliases: chineseNames?.slice(1) ?? [],
     description: '',
     muscle: translatedMuscles[0] ?? '未标注',
     secondary_muscles: translatedMuscles.slice(1),
@@ -77,8 +77,9 @@ function referenceExercise(raw, indexes) {
     movement_type: categories[raw.category] ?? raw.category,
     artwork: null,
     animation: null,
-    steps: raw.instructions.map((step) => step.trim()).filter(Boolean),
+    steps: english,
     steps_language: 'en',
+    ...(chinese.length ? { steps_translations: { 'zh-CN': chinese } } : {}),
     mistakes: [],
     source: sources[0],
     sources,
@@ -86,16 +87,23 @@ function referenceExercise(raw, indexes) {
   };
 }
 
-function withReferenceLinks(item, indexes) {
+function withReferenceLinks(item, indexes, instructions) {
   const id = projectIDs[item.id];
   if (!id) return item;
   const linked = additionalSources(id, indexes).filter(({ title }) => !item.sources.some((source) => source.title === title));
-  return { ...item, sources: [...item.sources, ...linked], source_id: id };
+  const { english } = instructions.get(id);
+  return {
+    ...item,
+    sources: [...item.sources, ...linked],
+    source_id: id,
+    ...(english.length ? { steps_translations: { en: english } } : {}),
+  };
 }
 
 export async function mergeReferenceLibrary(illustrated) {
-  const [snapshot, indexes, websiteReferences] = await Promise.all([
+  const [snapshot, indexes, websiteReferences, localized] = await Promise.all([
     readJSON('free-exercise-db.json'), readJSON('references.json'), readJSON('website-references.json'),
+    readJSON('free-exercise-db.zh-CN.json'),
   ]);
   const originalIDs = new Set(snapshot.exercises.map(({ id }) => id));
   const mappedIDs = new Set(illustrated.map(({ id }) => projectIDs[id]).filter(Boolean));
@@ -103,13 +111,26 @@ export async function mergeReferenceLibrary(illustrated) {
   if (originalIDs.size !== snapshot.exercises.length || indexedIDs.some((id) => !originalIDs.has(id))) {
     throw new Error('动作来源索引包含失效或重复的 Free Exercise DB 标识');
   }
+  if (localized.blob_sha !== snapshot.blob_sha || Object.keys(localized.steps).some((id) => !originalIDs.has(id))) {
+    throw new Error('中文步骤与 Free Exercise DB 快照不匹配');
+  }
 
-  const references = snapshot.exercises.filter(({ id }) => !mappedIDs.has(id)).map((raw) => referenceExercise(raw, indexes));
+  const instructions = new Map(snapshot.exercises.map((raw) => {
+    const english = raw.instructions.map((step) => step.trim()).filter(Boolean);
+    const chinese = localized.steps[raw.id] ?? [];
+    if (!Array.isArray(chinese) || chinese.length !== english.length || chinese.some((step) => typeof step !== 'string' || !/\p{Script=Han}/u.test(step))) {
+      throw new Error(`中英文步骤缺失或数量不一致 ${raw.id}`);
+    }
+    return [raw.id, { english, chinese }];
+  }));
+
+  const references = snapshot.exercises.filter(({ id }) => !mappedIDs.has(id))
+    .map((raw) => referenceExercise(raw, indexes, instructions.get(raw.id)));
   for (const item of websiteReferences) {
     references.push({ ...item, name_language: 'zh-CN', artwork: null, animation: null, steps: [], mistakes: [], sources: [item.source] });
   }
   references.sort((first, second) => Number(first.name_language === 'en') - Number(second.name_language === 'en'));
-  const exercises = [...illustrated.map((item) => withReferenceLinks(item, indexes)), ...references];
+  const exercises = [...illustrated.map((item) => withReferenceLinks(item, indexes, instructions)), ...references];
   if (new Set(exercises.map(({ id }) => id)).size !== exercises.length) throw new Error('动作目录存在重复的站内标识');
 
   return {

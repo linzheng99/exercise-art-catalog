@@ -17,6 +17,12 @@
 2. 双膝浅屈后迅速伸直，借腿部发力让杠铃向上离开肩部。
 3. 保持膝盖伸直，继续向上推到双臂伸直，短暂停稳后将杠铃放回肩前。
 
+## 英文步骤
+
+1. Stand with your feet about hip-width apart, the barbell resting across the front of your shoulders and your torso upright.
+2. Bend your knees slightly, then straighten them quickly to drive the barbell off your shoulders.
+3. Keep your knees straight and continue pressing until your arms are fully extended. Stabilize briefly, then lower the barbell to the front of your shoulders.
+
 ## 常见错误
 
 - 屈膝时臀部过度后移，或杠铃升起后再次屈膝。保持躯干直立，完成一次屈伸后用手臂推至顶端。

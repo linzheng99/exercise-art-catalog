@@ -30,7 +30,9 @@ async function readExercise(filename) {
   const [heading, description] = intro.trim().split(/\r?\n\s*\r?\n/);
   const fields = new Map([...intro.matchAll(/^\| (.+?) \| (.+?) \|$/gm)].map(([, key, value]) => [key, value]));
   const body = (name) => sections.find((section) => section.split(/\r?\n/, 1)[0] === name) ?? '';
-  const steps = [...body('动作步骤').matchAll(/^\d+\. (.+)$/gm)].map(([, step]) => step);
+  const readSteps = (section) => [...body(section).matchAll(/^\d+\. (.+)$/gm)].map(([, step]) => step);
+  const steps = readSteps('动作步骤');
+  const englishSteps = readSteps('英文步骤');
   const mistakes = [...body('常见错误').matchAll(/^- (.+)$/gm)].map(([, mistake]) => mistake);
   const sources = [...body('来源').matchAll(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g)]
     .map(([, title, url]) => ({ title, url }));
@@ -52,6 +54,7 @@ async function readExercise(filename) {
     equipment: fields.get('器械'),
     movement_type: fields.get('动作类型'),
     steps,
+    ...(englishSteps.length ? { steps_translations: { en: englishSteps } } : {}),
     mistakes,
     source: sources[0],
     sources,

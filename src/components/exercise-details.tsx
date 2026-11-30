@@ -37,8 +37,14 @@ function ExerciseMedia({ item, cover }: { item: Exercise; cover: string }) {
 
 function ExerciseInstructions({ item }: { item: Exercise }) {
   const [notice, setNotice] = useState("");
+  const [language, setLanguage] = useState<"zh-CN" | "en">("zh-CN");
   const secondary = item.secondary_muscles ?? [];
   const sources = item.sources ?? [item.source];
+  const originalLanguage = item.steps_language ?? "zh-CN";
+  const stepsByLanguage: Record<string, string[] | undefined> = { [originalLanguage]: item.steps, ...item.steps_translations };
+  const showLanguagePicker = Boolean(stepsByLanguage["zh-CN"]?.length && stepsByLanguage.en?.length);
+  const stepsLanguage = [language, "zh-CN", "en"].find((code) => stepsByLanguage[code]?.length) ?? originalLanguage;
+  const steps = stepsByLanguage[stepsLanguage] ?? [];
 
   async function copyLink() {
     const url = new URL(window.location.href);
@@ -60,10 +66,20 @@ function ExerciseInstructions({ item }: { item: Exercise }) {
         <div><dt>动作类型</dt><dd id="detail-type">{item.movement_type}</dd></div>
         {secondary.length > 0 && <div className="detail-secondary"><dt>辅助肌群</dt><dd id="detail-secondary">{secondary.join("、")}</dd></div>}
       </dl>
-      <h3 id="detail-steps-title">{item.steps_language === "en" && item.steps.length ? "原文步骤（英文）" : "动作步骤"}</h3>
-      {item.steps.length ? (
-        <ol id="detail-steps" lang={item.steps_language ?? "zh-CN"}>
-          {item.steps.map((step, index) => <li key={index}>{step}</li>)}
+      <div className="detail-steps-header">
+        <h3 id="detail-steps-title">动作步骤</h3>
+        {showLanguagePicker && (
+          <div className="detail-steps-languages" role="group" aria-label="动作步骤语言">
+            <Button type="button" size="sm" variant={language === "zh-CN" ? "secondary" : "ghost"}
+              aria-pressed={language === "zh-CN"} aria-controls="detail-steps" onClick={() => setLanguage("zh-CN")}>中文</Button>
+            <Button type="button" size="sm" variant={language === "en" ? "secondary" : "ghost"}
+              lang="en" aria-pressed={language === "en"} aria-controls="detail-steps" onClick={() => setLanguage("en")}>English</Button>
+          </div>
+        )}
+      </div>
+      {steps.length ? (
+        <ol id="detail-steps" lang={stepsLanguage}>
+          {steps.map((step, index) => <li key={index}>{step}</li>)}
         </ol>
       ) : <p className="detail-empty-steps">请在下方动作参考查看原站说明。</p>}
       {item.mistakes.length > 0 && (

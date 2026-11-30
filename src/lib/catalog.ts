@@ -26,6 +26,7 @@ export interface Exercise {
   animation_formats?: { gif: AnimationFile; webp?: AnimationFile };
   steps: string[];
   steps_language?: string;
+  steps_translations?: Partial<Record<"zh-CN" | "en", string[]>>;
   mistakes: string[];
   source: ExerciseSource;
   sources?: ExerciseSource[];
