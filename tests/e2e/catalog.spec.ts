@@ -109,9 +109,14 @@ test("the muscle atlas separates stretching, cardio and muscle browsing", async 
   await expect(page.getByRole("searchbox")).toHaveValue("");
   await expect(count).toHaveText(`${cardio} 个动作`);
 
+  const search = page.getByRole("searchbox");
+  await search.fill("Rope Jumping");
   const jumpRope = page.getByRole("list", { name: "动作列表" }).locator('[data-id="fedb-rope-jumping"]');
+  await expect(jumpRope.getByRole("heading", { name: "跳绳", exact: true })).toBeVisible();
   await jumpRope.click();
   const detail = page.getByRole("dialog");
+  await expect(detail.getByRole("heading", { name: "跳绳", exact: true })).toHaveAttribute("lang", "zh-CN");
+  await expect(detail.getByText("Rope Jumping", { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/catalog\/\?type=cardio&exercise=fedb-rope-jumping$/);
   await detail.getByRole("button", { name: "复制动作链接" }).click();
   await expect(detail.getByText("已复制动作链接")).toBeVisible();

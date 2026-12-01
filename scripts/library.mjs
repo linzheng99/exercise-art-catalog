@@ -103,9 +103,9 @@ function withReferenceLinks(item, indexes, instructions, difficultyById) {
 }
 
 export async function mergeReferenceLibrary(illustrated) {
-  const [snapshot, indexes, websiteReferences, localized] = await Promise.all([
+  const [snapshot, indexes, websiteReferences, localized, localizedNames] = await Promise.all([
     readJSON('free-exercise-db.json'), readJSON('references.json'), readJSON('website-references.json'),
-    readJSON('free-exercise-db.zh-CN.json'),
+    readJSON('free-exercise-db.zh-CN.json'), readJSON('free-exercise-db.names.zh-CN.json'),
   ]);
   const originalIDs = new Set(snapshot.exercises.map(({ id }) => id));
   const difficultyById = new Map(snapshot.exercises.map(({ id, level }) => [id, level]));
@@ -116,6 +116,11 @@ export async function mergeReferenceLibrary(illustrated) {
   }
   if (localized.blob_sha !== snapshot.blob_sha || Object.keys(localized.steps).some((id) => !originalIDs.has(id))) {
     throw new Error('中文步骤与 Free Exercise DB 快照不匹配');
+  }
+  for (const [id, name] of Object.entries(localizedNames)) {
+    if (!originalIDs.has(id) || typeof name !== 'string' || name !== name.trim() || !/\p{Script=Han}/u.test(name)) {
+      throw new Error(`中文动作名称无效 ${id}`);
+    }
   }
 
   const instructions = new Map(snapshot.exercises.map((raw) => {
@@ -132,8 +137,15 @@ export async function mergeReferenceLibrary(illustrated) {
   for (const item of websiteReferences) {
     references.push({ ...item, name_language: 'zh-CN', artwork: null, animation: null, steps: [], mistakes: [], sources: [item.source] });
   }
+  // 先按已有中文索引排序，保持手工整理的条目原有位置。
   references.sort((first, second) => Number(first.name_language === 'en') - Number(second.name_language === 'en'));
-  const exercises = [...illustrated.map((item) => withReferenceLinks(item, indexes, instructions, difficultyById)), ...references];
+  const exercises = [
+    ...illustrated.map((item) => withReferenceLinks(item, indexes, instructions, difficultyById)),
+    ...references.map((item) => {
+      const name = item.name_language === 'en' ? localizedNames[item.source_id] : undefined;
+      return name ? { ...item, name, name_language: 'zh-CN' } : item;
+    }),
+  ];
   if (new Set(exercises.map(({ id }) => id)).size !== exercises.length) throw new Error('动作目录存在重复的站内标识');
 
   return {
