@@ -7,7 +7,7 @@ const formulas = [
   { label: "活动消耗（kcal）", expression: "max(MET − 1, 0) × 体重（kg）× 活动分钟 ÷ 60" },
 ];
 
-export function EnergyFormulas() {
+function EnergyFormulas() {
   return (
     <div className="space-y-2 leading-relaxed text-muted-foreground">
       <dl className="grid gap-2">

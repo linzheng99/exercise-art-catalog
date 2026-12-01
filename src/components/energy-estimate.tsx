@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { EnergyFormulas } from "@/components/energy-formulas";
 import { Input } from "@/components/ui/input";
 import { estimateEnergy } from "@/lib/energy";
 import type { EnergyEstimationBasis, EnergyProfile } from "@/lib/energy";
@@ -60,13 +59,9 @@ export function EnergyEstimate({ profiles, basis = "activity_match" }: {
         <div><p className="text-xs text-muted-foreground">活动消耗</p><p className="text-lg font-bold">{energy ? `约 ${energy.active} kcal` : "—"}</p></div>
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        采用 19–59 岁成人的标准 MET，按实际活动分钟计算。修改体重或时长会更新此浏览器中所有动作和项目的默认值。
+        修改体重或时长会更新此浏览器中所有动作和项目的默认值。
         {" "}<a href={profile.source} rel="noreferrer" className="text-highlight underline">{profile.met} MET · 来源 {profile.code}</a>
       </p>
-      <details className="border-t border-border pt-2 text-xs leading-relaxed text-muted-foreground">
-        <summary className="cursor-pointer font-semibold text-foreground">计算公式</summary>
-        <div className="mt-2"><EnergyFormulas /></div>
-      </details>
     </section>
   );
 }

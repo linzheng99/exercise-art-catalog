@@ -381,8 +381,8 @@ test("browse activity categories and share energy inputs across activities and a
   await expect(result).not.toContainText("kcal");
   await weight.blur();
   await expect(weight).toHaveValue("80");
-  await calculator.getByText("计算公式", { exact: true }).click();
-  await expect(calculator.getByText(/MET × 体重.*60/)).toBeVisible();
+  await expect(calculator.getByText("计算公式", { exact: true })).toHaveCount(0);
+  await expect(calculator.getByText(/MET × 体重.*60/)).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(swimming).toBeFocused();
 
@@ -422,6 +422,8 @@ test("all exercises have an estimate with a traceable basis", async ({ page, req
   }
   await page.goto("./catalog/?exercise=bodyweight-squat");
   const calculator = page.getByRole("dialog").getByRole("region", { name: "热量估算" });
+  await expect(calculator.getByText("计算公式", { exact: true })).toHaveCount(0);
+  await expect(calculator.getByText(/MET × 体重.*60/)).toHaveCount(0);
   await calculator.getByRole("spinbutton", { name: "体重（kg）" }).fill("70");
   await calculator.getByRole("spinbutton", { name: "活动时长（分钟）" }).fill("20");
   await expect(calculator.getByRole("status")).toContainText("约 70 kcal");
