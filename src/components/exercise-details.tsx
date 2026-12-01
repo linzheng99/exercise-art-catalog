@@ -33,8 +33,10 @@ function TrainingVolume({ item }: { item: Exercise }) {
             <span className="block">
               {byRounds ? "每轮" : "每组"} {formatRange(volume.amount)} {volume.kind === "reps" ? "次" : "秒"}{volume.per_side && " / 侧"}
             </span>
-            <a className="mt-0.5 inline-block text-[12px] font-medium text-highlight underline"
-              href={volume.source.url} rel="noreferrer">{volume.source.title}</a>
+            {volume.source.title !== "通用力量参考" && (
+              <a className="mt-0.5 inline-block text-[12px] font-medium text-highlight underline"
+                href={volume.source.url} rel="noreferrer">{volume.source.title}</a>
+            )}
           </>
         ) : <span className="text-muted-foreground">{item.movement_type === "有氧" ? "按训练时长" : "按训练计划"}</span>}
       </dd>

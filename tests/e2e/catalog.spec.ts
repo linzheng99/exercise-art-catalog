@@ -201,7 +201,7 @@ test("details show sourced sets, holds and intervals", async ({ page }) => {
     { id: "glute-bridge", sets: "3 组", amount: "每组 12–15 次", source: "Workout Show" },
     { id: "forearm-plank", sets: "3 组", amount: "每组 20–60 秒", source: "Workout Show" },
     { id: "fedb-mountain-climbers", sets: "3 轮", amount: "每轮 30 秒", source: "Workout Show" },
-    { id: "dumbbell-curl", sets: "1–3 组", amount: "每组 8–12 次", source: "通用力量参考" },
+    { id: "dumbbell-curl", sets: "1–3 组", amount: "每组 8–12 次", source: null },
     { id: "fedb-kneeling-hip-flexor", sets: "3–5 组", amount: "每组 10–30 秒 / 侧", source: "通用拉伸参考" },
   ];
 
@@ -210,7 +210,11 @@ test("details show sourced sets, holds and intervals", async ({ page }) => {
     const volume = page.getByRole("dialog").locator("#detail-training-volume");
     await expect(volume.getByText(sets, { exact: true })).toBeVisible();
     await expect(volume.getByText(amount, { exact: true })).toBeVisible();
-    await expect(volume.getByRole("link", { name: source })).toHaveAttribute("href", /^https:\/\//);
+    if (source) await expect(volume.getByRole("link", { name: source })).toHaveAttribute("href", /^https:\/\//);
+    else {
+      await expect(volume.getByRole("link")).toHaveCount(0);
+      await expect(volume.getByText("通用力量参考")).toHaveCount(0);
+    }
   }
 
   await page.goto("./catalog/?exercise=fedb-bicycling");
