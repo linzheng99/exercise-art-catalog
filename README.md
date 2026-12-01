@@ -8,14 +8,47 @@
 
 - **查找动作**　从肌群图鉴选主要训练部位，进入已筛选的动作列表，再按入门、进阶或高级筛选。也可搜索动作名称、别名和拼音，或筛选器械、细分肌群和来源。结果每页显示 24 个动作。
 - **查看动作**　点击卡片后在动作列表上打开详情弹窗，查看参考组数和每组次数或时长。步骤默认显示中文，点 **English** 可查看英文。原创动作档案还提供常见错误，仅有来源链接的条目可从详情打开原站说明。
-- **复用插画**　可下载透明 PNG，并从页脚下载目录 JSON。其中的插画与动图路径相对于目录文件解析。
+- **复用插画**　可下载透明 PNG，并从页脚的「数据接入」复制轻量目录地址、查看代码示例或下载 JSON。
+
+## 数据接入
+
+公开 JSON 随静态站点发布，无需 API Key。在线接入从 `manifest-lite.json` 开始，打开某个动作时读取它的 `detail`，用户点击播放时再加载对应动图。
+
+| 文件 | 用途 |
+| --- | --- |
+| `manifest-lite.json` | 全部动作的轻量索引。包含稳定的 `id`、名称、检索词、肌群、器械、难度、来源名称、封面、可选 GIF 地址和详情路径。 |
+| `exercise-details/<id>.json` | 单个动作的完整记录，包含中英文步骤、来源、训练参考和 GIF / WebP 元数据。 |
+| `manifest.json` | 兼容现有接入的完整目录，包含所有动作详情，适合批量导入和离线使用。 |
+
+这些文件使用 `schema_version: 1`。两个动作目录返回 `exercises` 数组，单个详情返回 `exercise` 对象。解析 `detail`、`artwork`、`animation` 和 `animation_formats.*.path` 时统一使用目录文件的 URL 作基准。在线地址可从部署站点的「数据接入」复制。浏览器跨域访问需要托管端允许调用方的来源。
+
+```js
+async function readJSON(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data = await response.json();
+  if (data.schema_version !== 1) throw new Error("不支持的数据版本");
+  return data;
+}
+
+// indexURL 取自站点页脚的「数据接入」。
+const { exercises } = await readJSON(indexURL);
+const entry = exercises.find(({ id }) => id === "glute-bridge");
+const coverURL = entry?.artwork ? new URL(entry.artwork, indexURL) : null;
+
+// 打开详情时调用，用完整动作记录渲染步骤或按需播放动图。
+async function loadExerciseDetail(entry) {
+  const { exercise } = await readJSON(new URL(entry.detail, indexURL));
+  return exercise;
+}
+```
 
 ## 在其他项目按需加载素材
 
 同一个 `id` 对应两种独立素材。`artwork` 是静态透明封面，用于列表、搜索结果和初次打开详情。`animation` 是可选的循环 GIF，用户点播放时再设置地址。`animation_formats` 提供各可用动图格式的 `path`、`bytes`、`width` 和 `height`。同一段动图有较小的 WebP 时，浏览器用 WebP 优先播放并保留 GIF 兼容途径。静态保持动作只有封面。
 
 ```js
-// manifestURL 是清单的完整 URL。item 来自清单的 exercises，可在项目启动时读取一次。
+// manifestURL 是目录的完整 URL。item 是已打开动作的完整记录，可通过轻量索引的 detail 获取。
 function mountExercisePreview(container, item, manifestURL) {
   if (!item?.artwork) {
     container.replaceChildren();

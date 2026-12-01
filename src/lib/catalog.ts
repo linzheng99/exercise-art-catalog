@@ -42,6 +42,14 @@ export interface Exercise {
   sources?: ExerciseSource[];
 }
 
+export interface ExerciseListEntry extends Pick<Exercise,
+  "id" | "name" | "name_language" | "english_name" | "aliases" | "muscle" | "secondary_muscles" |
+  "equipment" | "movement_type" | "difficulty" | "artwork" | "animation"
+> {
+  source_names: string[];
+  detail: string;
+}
+
 export const scopes = ["all", "artwork", "animation"] as const;
 export type CatalogScope = (typeof scopes)[number];
 export const difficultyLabels = { beginner: "入门", intermediate: "进阶", expert: "高级" } as const;
@@ -66,7 +74,7 @@ export const defaultFilters: CatalogFilters = {
 };
 
 export interface IndexedExercise {
-  item: Exercise;
+  item: ExerciseListEntry | Exercise;
   muscles: string[];
   sources: string[];
   searchTerms: string[];
@@ -75,10 +83,12 @@ export interface IndexedExercise {
 const normalize = (text: string) => text.normalize("NFKD").toLowerCase().replace(/\p{Mark}/gu, "");
 const compact = (text: string) => normalize(text).replace(/[^\p{Letter}\p{Number}]/gu, "");
 
-export function indexExercises(exercises: Exercise[]): IndexedExercise[] {
+export function indexExercises(exercises: readonly (ExerciseListEntry | Exercise)[]): IndexedExercise[] {
   return exercises.map((item) => {
     const muscles = [item.muscle, ...(item.secondary_muscles ?? [])];
-    const sources = [...new Set((item.sources ?? [item.source]).map(({ title }) => title.split(" · ", 1)[0]))];
+    const sources = "source_names" in item
+      ? item.source_names
+      : [...new Set((item.sources ?? [item.source]).map(({ title }) => title.split(" · ", 1)[0]))];
     const searchTerms = [item.name, item.english_name, item.equipment, item.movement_type, ...muscles, ...item.aliases, ...sources].map(compact);
     return { item, muscles, sources, searchTerms };
   });

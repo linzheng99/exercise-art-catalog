@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import type { Exercise } from "@/lib/catalog";
+import type { ExerciseListEntry } from "@/lib/catalog";
 import { fetchExercises } from "@/lib/catalog-client";
 
 export type CatalogState =
   | { status: "loading" }
   | { status: "error" }
-  | { status: "ready"; exercises: Exercise[] };
+  | { status: "ready"; exercises: ExerciseListEntry[] };
 
 export function useCatalog(enabled: boolean) {
   const [catalog, setCatalog] = useState<CatalogState>({ status: "loading" });

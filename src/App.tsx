@@ -28,7 +28,7 @@ export function App() {
         {route.page === "catalog" && <Catalog catalog={catalog} selectedMuscle={route.muscle} onRetry={retry} />}
       </main>
       <SiteFooter />
-      {openExercise && <ExerciseDetails key={route.exercise} item={selected} muscle={route.muscle}
+      {openExercise && <ExerciseDetails key={route.exercise} entry={selected} muscle={route.muscle}
         onClose={closeExercise} onCloseAutoFocus={restoreExerciseFocus} />}
     </div>
   );

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { Exercise } from "../../src/lib/catalog";
+import type { Exercise, ExerciseListEntry } from "../../src/lib/catalog";
 
 test("the published subpath supports catalog search, filters and pagination", async ({ page, request }) => {
   const response = await request.get("./manifest.json");
@@ -15,8 +15,7 @@ test("the published subpath supports catalog search, filters and pagination", as
   await expect(page.getByRole("navigation", { name: "主导航" }).getByRole("link", { name: "首页", exact: true })).toHaveCount(0);
   await expect(home.getByRole("img")).toHaveCount(1);
   await expect(home.locator('a[href*="exercise="], a[href*="muscle="]')).toHaveCount(0);
-  await expect(home.getByRole("link", { name: "下载目录 JSON" })).toHaveCount(0);
-  await expect(footer.getByRole("link", { name: "下载目录 JSON" })).toHaveAttribute("download", "exercise-art-catalog.json");
+  await expect(home.getByRole("button", { name: "数据接入" })).toHaveCount(0);
   await expect(footer.getByRole("link", { name: "GitHub 仓库" })).toBeVisible();
   const entrances = home.getByRole("navigation", { name: "首页入口" });
   await entrances.getByRole("link", { name: "浏览肌群图鉴" }).click();
@@ -78,9 +77,9 @@ test("the published subpath supports catalog search, filters and pagination", as
 });
 
 test("keeps the theme across pages and gives catalog cards equal dimensions", async ({ page }) => {
-  await page.route("**/manifest.json", async (route) => {
+  await page.route("**/manifest-lite.json", async (route) => {
     const response = await route.fetch();
-    const manifest: { schema_version: number; exercises: Exercise[] } = await response.json();
+    const manifest: { schema_version: number; exercises: ExerciseListEntry[] } = await response.json();
     const exercises = manifest.exercises.slice(0, 12);
     exercises[4] = {
       ...exercises[4],
@@ -222,12 +221,75 @@ test("details show sourced sets, holds and intervals", async ({ page }) => {
 });
 
 test("recover from a failed catalog request", async ({ page }) => {
-  await page.route("**/manifest.json", (route) => route.abort());
+  await page.route("**/manifest-lite.json", (route) => route.abort());
   await page.goto("./catalog/");
   await expect(page.getByText("动作目录暂时无法加载。")).toBeVisible();
-  await page.unroute("**/manifest.json");
+  await page.unroute("**/manifest-lite.json");
   await page.getByRole("button", { name: "重新加载" }).click();
   await expect(page.getByRole("button", { name: /全部动作/ })).toBeVisible();
+});
+
+test("data integration copies the lite address and downloads either catalog", async ({ page, context, request }) => {
+  const index = await request.get("./manifest-lite.json");
+  const full = await request.get("./manifest.json");
+  expect(index.ok() && full.ok()).toBe(true);
+  expect((await index.body()).length).toBeLessThan((await full.body()).length / 2);
+
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("./muscles/");
+  const trigger = page.getByRole("contentinfo").getByRole("button", { name: "数据接入" });
+  await trigger.click();
+  const guide = page.getByRole("dialog", { name: "数据接入" });
+  await expect(guide.getByLabel("数据接入代码")).toContainText("new URL(entry.detail, indexURL)");
+  await guide.getByRole("button", { name: "复制目录地址" }).click();
+  await expect(guide.getByRole("status")).toHaveText("已复制轻量目录地址");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(index.url());
+
+  for (const { label, url, filename } of [
+    { label: "下载轻量目录", url: index.url(), filename: "exercise-art-catalog-lite.json" },
+    { label: "下载完整目录", url: full.url(), filename: "exercise-art-catalog.json" },
+  ]) {
+    const link = guide.getByRole("link", { name: label });
+    await expect(link).toHaveAttribute("href", url);
+    const download = page.waitForEvent("download");
+    await link.click();
+    expect((await download).suggestedFilename()).toBe(filename);
+  }
+
+  await page.keyboard.press("Escape");
+  await expect(guide).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test("catalog requests only the lite index and the opened detail, then reuses the detail", async ({ page }) => {
+  const jsonRequests: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith(".json")) jsonRequests.push(path);
+  });
+  await page.goto("./catalog/");
+  await page.getByRole("searchbox").fill("zizhongtunqiao");
+  const card = page.getByRole("link", { name: /自重臀桥/ });
+  await expect(card).toBeVisible();
+  expect(jsonRequests).toEqual(["/exercise-art-catalog/manifest-lite.json"]);
+
+  const detailPattern = "**/exercise-details/glute-bridge.json";
+  await page.route(detailPattern, (route) => route.abort());
+  await card.click();
+  const detail = page.getByRole("dialog", { name: "自重臀桥" });
+  await expect(detail.getByRole("status")).toHaveText("动作详情暂时无法加载。");
+  await page.unroute(detailPattern);
+  await detail.getByRole("button", { name: "重新加载详情" }).click();
+  await expect(detail.locator("#detail-steps")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(card).toBeFocused();
+  await card.click();
+  await expect(detail.locator("#detail-steps")).toBeVisible();
+  expect(jsonRequests).toEqual([
+    "/exercise-art-catalog/manifest-lite.json",
+    "/exercise-art-catalog/exercise-details/glute-bridge.json",
+    "/exercise-art-catalog/exercise-details/glute-bridge.json",
+  ]);
 });
 
 test("animation metadata reports published bytes and playback requests one format", async ({ page, request }) => {

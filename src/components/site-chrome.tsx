@@ -1,4 +1,5 @@
-import { ArrowDownToLine, ArrowRight, ArrowUpRight, Moon, Sun } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Moon, Sun } from "lucide-react";
+import { DataIntegration } from "@/components/data-integration";
 import { Button } from "@/components/ui/button";
 import { pageURL, siteURL } from "@/lib/site-navigation";
 import type { SitePage } from "@/lib/site-navigation";
@@ -82,7 +83,7 @@ export function SiteFooter() {
             <li><a data-route className={footerLink} href={pageURL("home").href}>首页</a></li>
             <li><a data-route className={footerLink} href={pageURL("muscles").href}>肌群图鉴</a></li>
             <li><a data-route className={footerLink} href={pageURL("catalog").href}>动作图鉴</a></li>
-            <li><a className={footerLink} href={siteURL("manifest.json").href} download="exercise-art-catalog.json"><ArrowDownToLine size={14} aria-hidden="true" />下载目录 JSON</a></li>
+            <li><DataIntegration className={footerLink} /></li>
           </ul>
         </nav>
         <section aria-labelledby="footer-sources">

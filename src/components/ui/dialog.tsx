@@ -7,6 +7,7 @@ const Dialog = RadixDialog.Root;
 const DialogClose = RadixDialog.Close;
 const DialogTitle = RadixDialog.Title;
 const DialogDescription = RadixDialog.Description;
+const DialogTrigger = RadixDialog.Trigger;
 
 function DialogContent({ className, children, ...props }: Omit<ComponentProps<typeof RadixDialog.Content>, "asChild">) {
   const reducedMotion = useReducedMotion();
@@ -39,4 +40,4 @@ function DialogContent({ className, children, ...props }: Omit<ComponentProps<ty
   );
 }
 
-export { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle };
+export { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger };

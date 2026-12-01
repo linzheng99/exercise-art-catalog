@@ -25,6 +25,25 @@ function withArtwork(item) {
   };
 }
 
+function exerciseListEntry(item) {
+  return {
+    id: item.id,
+    name: item.name,
+    name_language: item.name_language,
+    english_name: item.english_name,
+    aliases: item.aliases,
+    muscle: item.muscle,
+    secondary_muscles: item.secondary_muscles,
+    equipment: item.equipment,
+    movement_type: item.movement_type,
+    difficulty: item.difficulty,
+    artwork: item.artwork,
+    animation: item.animation,
+    source_names: [...new Set((item.sources ?? [item.source]).map(({ title }) => title.split(' · ', 1)[0]))],
+    detail: `exercise-details/${item.id}.json`,
+  };
+}
+
 async function readExercise(filename) {
   const raw = await readFile(join(records, filename), 'utf8');
   const [intro, ...sections] = raw.trim().split(/^## /m);
@@ -81,10 +100,17 @@ for (let offset = 0; offset < animatedExercises.length; offset += encodingConcur
 
 await rm(output, { recursive: true, force: true });
 await cp(join(project, 'public'), output, { recursive: true });
-await mkdir(join(output, 'assets'), { recursive: true });
+await Promise.all(['assets', 'exercise-details'].map((directory) => mkdir(join(output, directory), { recursive: true })));
 const covers = catalog.exercises.flatMap(({ artwork: cover }) => cover ? [[cover, join(artwork, cover.slice('assets/'.length))]] : []);
 await Promise.all([...covers, ...animationFiles].map(([path, source]) => copyFile(source, join(output, path))));
-await writeFile(join(output, 'manifest.json'), `${JSON.stringify(catalog)}\n`);
+const entries = catalog.exercises.map(exerciseListEntry);
+const writeJSON = (path, data) => writeFile(join(output, path), `${JSON.stringify(data)}\n`);
+const { schema_version } = catalog;
+await Promise.all(catalog.exercises.map((exercise, index) => writeJSON(entries[index].detail, { schema_version, exercise })));
+await Promise.all([
+  writeJSON('manifest.json', catalog),
+  writeJSON('manifest-lite.json', { schema_version, exercises: entries }),
+]);
 const illustrated = catalog.exercises.filter(({ artwork }) => artwork).length;
 const animated = catalog.exercises.filter(({ animation }) => animation).length;
 console.log(`已生成 ${catalog.exercises.length} 个动作（${illustrated} 个带插画、${animated} 个带动图）的站点数据`);

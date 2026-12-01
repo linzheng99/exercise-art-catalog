@@ -5,12 +5,12 @@ import { CatalogFilterBar } from "@/components/catalog-filters";
 import { ExerciseGallery } from "@/components/catalog-results";
 import type { CatalogState } from "@/hooks/use-catalog";
 import { filterExercises, filterOptions, indexExercises, paginateExercises } from "@/lib/catalog";
-import type { Exercise } from "@/lib/catalog";
+import type { ExerciseListEntry } from "@/lib/catalog";
 import { muscleGroups } from "@/lib/muscle-groups";
 import { catalogURL, pageURL } from "@/lib/site-navigation";
 import { useCatalogStore } from "@/stores/catalog-store";
 
-const emptyExercises: Exercise[] = [];
+const emptyExercises: ExerciseListEntry[] = [];
 
 export function Catalog({ catalog, selectedMuscle, onRetry }: {
   catalog: CatalogState;
