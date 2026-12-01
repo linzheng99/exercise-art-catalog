@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, Moon, Sun } from "lucide-react";
 import { DataIntegration } from "@/components/data-integration";
+import { EnergyFormulaDialog } from "@/components/energy-formulas";
 import { Button } from "@/components/ui/button";
 import { pageURL, siteURL } from "@/lib/site-navigation";
 import type { SitePage } from "@/lib/site-navigation";
@@ -41,6 +42,7 @@ export function SiteHeader({ page, dark, onToggleTheme }: { page: SitePage; dark
               <ThemeIcon aria-hidden="true" />
             </Button>
             <DataIntegration className={cn(headerTextButton, "[&>svg]:hidden")} />
+            <EnergyFormulaDialog className={headerTextButton} />
           </div>
         </div>
       </header>

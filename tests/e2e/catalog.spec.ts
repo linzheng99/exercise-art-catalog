@@ -317,6 +317,35 @@ test("data integration copies the lite address and downloads either catalog", as
   await expect(guide).toBeVisible();
 });
 
+test("opens the heat formulas to the right of data integration", async ({ page }) => {
+  await page.goto("./");
+  const header = page.getByRole("banner");
+  const formula = header.getByRole("button", { name: "热量公式" });
+  const data = header.getByRole("button", { name: "数据接入" });
+  const dataPosition = await data.boundingBox();
+  const formulaPosition = await formula.boundingBox();
+  expect(formulaPosition?.x).toBeGreaterThan(dataPosition?.x ?? 0);
+  expect(formulaPosition?.y).toBe(dataPosition?.y);
+  await formula.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "热量计算公式" });
+  await expect(dialog.getByText("总消耗（kcal）", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("活动消耗（kcal）", { exact: true })).toBeVisible();
+  await expect(dialog.getByText(/max\(MET − 1, 0\)/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(formula).toBeFocused();
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ["./", "./muscles/"]) {
+    await page.goto(path);
+    await expect(formula).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await formula.click();
+    await expect(dialog.getByRole("button", { name: "关闭热量公式" })).toBeVisible();
+    await dialog.getByRole("button", { name: "关闭热量公式" }).click();
+  }
+});
+
 test("browse activity categories and share energy inputs across activities and actions", async ({ page }) => {
   const jsonRequests: string[] = [];
   page.on("request", (request) => {
