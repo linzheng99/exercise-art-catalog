@@ -6,19 +6,36 @@ test("the published subpath supports catalog search, filters and pagination", as
   expect(response.ok()).toBe(true);
   const { exercises }: { exercises: Exercise[] } = await response.json();
 
-  await page.goto("./#catalog");
+  await page.goto("./");
+  const home = page.getByRole("main");
+  await expect(page.getByAltText("复古运动海报风格的壶铃训练插画")).toHaveJSProperty("complete", true);
+  await expect(home.getByText("从今天的第一个动作开始，一点一点变强。", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /GitHub|项目仓库/ })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "主导航" }).getByRole("link", { name: "首页", exact: true })).toHaveCount(0);
+  await expect(home.getByRole("img")).toHaveCount(1);
+  await expect(home.locator('a[href*="exercise="], a[href*="muscle="]')).toHaveCount(0);
+  const entrances = home.getByRole("navigation", { name: "首页入口" });
+  await expect(entrances.getByRole("link", { name: "下载目录 JSON" })).toHaveAttribute("download", "exercise-art-catalog.json");
+  await entrances.getByRole("link", { name: "浏览肌群图鉴" }).click();
+  await expect(page).toHaveURL(/muscles\/$/);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "肌群图鉴" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "训练肌群" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "动作列表" })).toHaveCount(0);
+  await page.getByRole("link", { name: "查看全部动作" }).click();
+  await expect(page).toHaveURL(/catalog\/$/);
+  await expect(page.getByRole("list", { name: "训练肌群" })).toHaveCount(0);
   const count = page.locator("#result-count");
   await expect(count).toHaveText(`${exercises.length} 个动作`);
-  await expect(page.getByAltText("杠铃架在肩前的深蹲姿势，橙色标出大腿前侧")).toHaveJSProperty("complete", true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const pagination = page.getByRole("navigation", { name: "动作图鉴翻页" });
   const cards = page.getByRole("list", { name: "动作列表" }).getByRole("listitem");
   await expect(cards).toHaveCount(24);
-  const firstCard = await cards.first().getByRole("button").getAttribute("data-id");
+  const firstCard = await cards.first().getByRole("link").getAttribute("data-id");
   await pagination.getByRole("button", { name: "下一页" }).click();
   await expect(pagination.getByRole("status")).toContainText("第 2 /");
-  await expect(page.getByRole("heading", { name: "动作图鉴", exact: true })).toBeFocused();
-  await expect(cards.first().getByRole("button")).not.toHaveAttribute("data-id", firstCard ?? "");
+  await expect(page.getByRole("heading", { name: "全部动作", exact: true })).toBeFocused();
+  await expect(cards.first().getByRole("link")).not.toHaveAttribute("data-id", firstCard ?? "");
 
   await page.getByRole("combobox", { name: "筛选来源" }).selectOption("RepDB");
   const repdb = exercises.filter((item) => (item.sources ?? [item.source]).some(({ title }) => title.startsWith("RepDB")));
@@ -32,42 +49,119 @@ test("the published subpath supports catalog search, filters and pagination", as
   await expect(page.getByRole("searchbox")).toBeFocused();
   await page.getByRole("searchbox").fill("zizhongtunqiao");
   await expect(count).toHaveText("1 个动作");
-  await expect(page.getByRole("button", { name: /自重臀桥/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /自重臀桥/ })).toBeVisible();
+
+  await page.getByRole("link", { name: "按肌群浏览" }).click();
+  await expect(page).toHaveURL(/muscles\/$/);
+  await page.getByRole("list", { name: "训练肌群" }).getByRole("link", { name: /^背部/ }).click();
+  const backMuscles = ["背阔肌", "中背部", "下背部", "斜方肌", "斜方肌中束", "菱形肌"];
+  const backExercises = exercises.filter(({ muscle }) => backMuscles.includes(muscle));
+  await expect(page).toHaveURL(/catalog\/\?muscle=back$/);
+  await expect(page.getByRole("list", { name: "训练肌群" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "背部动作" })).toBeFocused();
+  await expect(count).toHaveText(`${backExercises.length} 个动作`);
+  await page.getByRole("button", { name: "入门", exact: true }).click();
+  await expect(count).toHaveText(`${backExercises.filter((item) => item.difficulty === "beginner").length} 个动作`);
+  const visibleCards = await cards.all();
+  expect(visibleCards.length).toBeGreaterThan(0);
+  for (const card of visibleCards) await expect(card.getByText("入门", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "背部动作" })).toBeVisible();
+});
+
+test("keeps the theme across pages and gives catalog cards equal dimensions", async ({ page }) => {
+  await page.route("**/manifest.json", async (route) => {
+    const response = await route.fetch();
+    const manifest: { schema_version: number; exercises: Exercise[] } = await response.json();
+    const exercises = manifest.exercises.slice(0, 12);
+    exercises[4] = {
+      ...exercises[4],
+      name: "使用可调节训练凳进行的坐姿单臂交替哑铃肩部推举动作",
+      english_name: "Alternating Single-Arm Seated Dumbbell Shoulder Press with Adjustable Bench",
+      artwork: null,
+    };
+    await route.fulfill({ response, json: { ...manifest, exercises } });
+  });
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("./");
+  const root = page.locator("html");
+  await expect(root).toHaveCSS("color-scheme", "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(root).toHaveCSS("color-scheme", "dark");
+  await page.getByRole("button", { name: "切换到浅色模式" }).press("Space");
+  await expect(root).toHaveCSS("color-scheme", "light");
+  await page.getByRole("link", { name: "浏览肌群图鉴" }).click();
+  await expect(page).toHaveURL(/muscles\/$/);
+  await expect(root).toHaveCSS("color-scheme", "light");
+  await page.getByRole("link", { name: "查看全部动作" }).click();
+  await expect(page).toHaveURL(/catalog\/$/);
+  await expect(root).toHaveCSS("color-scheme", "light");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "切换到深色模式" })).toBeVisible();
+  await expect(root).toHaveCSS("color-scheme", "light");
+
+  const cards = page.getByRole("list", { name: "动作列表" }).getByRole("link");
+  await expect(cards).toHaveCount(12);
+  const sizes = await cards.evaluateAll((elements) => elements.map((card) => {
+    const { width, height } = card.getBoundingClientRect();
+    return { width, height };
+  }));
+  const [first, ...remaining] = sizes;
+  for (const { width, height } of remaining) {
+    expect(Math.abs(width - first.width)).toBeLessThan(1);
+    expect(Math.abs(height - first.height)).toBeLessThan(1);
+  }
+
+  await page.getByRole("button", { name: "切换到深色模式" }).click();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(root).toHaveCSS("color-scheme", "dark");
+  await cards.first().click();
+  const detail = page.getByRole("dialog");
+  await expect(detail).toBeVisible();
+  await expect(root).toHaveCSS("color-scheme", "dark");
+  await detail.getByRole("button", { name: "关闭详情" }).click();
+  await page.getByRole("link", { name: "Exercise Art 首页" }).click();
+  await expect(page).toHaveURL(/exercise-art-catalog\/$/);
 });
 
 test("detail keeps history, keyboard focus, share URL and GIF download", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("./");
+  await page.goto("./catalog/?muscle=glutes");
   await page.getByRole("button", { name: /有动图/ }).click();
-  const trigger = page.getByRole("button", { name: /自重臀桥/ });
+  await page.getByRole("searchbox").fill("zizhongtunqiao");
+  const trigger = page.getByRole("link", { name: /自重臀桥/ });
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "自重臀桥" });
-  await expect(dialog).toBeVisible();
-  await expect(page).toHaveURL(/\/exercise-art-catalog\/\?exercise=glute-bridge$/);
-  await dialog.getByRole("button", { name: "播放动图" }).click();
-  await expect(dialog.locator("#detail-image")).toHaveAttribute("src", /\/exercise-art-catalog\/assets\/glute-bridge-loop\.gif$/);
-  await expect(dialog.locator("#detail-steps")).toHaveAttribute("lang", "zh-CN");
-  await dialog.getByRole("button", { name: "English" }).click();
-  await expect(dialog.locator("#detail-steps")).toHaveAttribute("lang", "en");
-  await expect(dialog.getByRole("button", { name: "停止动图" })).toBeVisible();
+  const detail = page.getByRole("dialog", { name: "自重臀桥" });
+  await expect(detail).toBeVisible();
+  await expect(page).toHaveURL(/\/exercise-art-catalog\/catalog\/\?muscle=glutes&exercise=glute-bridge$/);
+  await expect(page.locator("#result-count")).toHaveText("1 个动作");
+  await detail.getByRole("button", { name: "播放动图" }).click();
+  await expect(detail.locator("#detail-image")).toHaveAttribute("src", /\/exercise-art-catalog\/assets\/glute-bridge-loop\.gif$/);
+  await expect(detail.locator("#detail-steps")).toHaveAttribute("lang", "zh-CN");
+  await detail.getByRole("button", { name: "English" }).click();
+  await expect(detail.locator("#detail-steps")).toHaveAttribute("lang", "en");
+  await expect(detail.getByRole("button", { name: "停止动图" })).toBeVisible();
   const download = page.waitForEvent("download");
-  await dialog.getByRole("link", { name: "下载 GIF" }).click();
+  await detail.getByRole("link", { name: "下载 GIF" }).click();
   expect((await download).suggestedFilename()).toBe("glute-bridge-loop.gif");
-  await dialog.getByRole("button", { name: "复制动作链接" }).click();
-  await expect(dialog.getByText("已复制动作链接")).toBeVisible();
+  await detail.getByRole("button", { name: "复制动作链接" }).click();
+  await expect(detail.getByText("已复制动作链接")).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
 
   await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
-  await expect(page).toHaveURL(/\/exercise-art-catalog\/$/);
+  await expect(detail).toHaveCount(0);
+  await expect(page).toHaveURL(/\/catalog\/\?muscle=glutes$/);
+  await expect(page.getByRole("searchbox")).toHaveValue("zizhongtunqiao");
   await expect(trigger).toBeFocused();
   await page.goForward();
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "播放动图" })).toBeVisible();
-  await expect(dialog.locator("#detail-steps")).toHaveAttribute("lang", "zh-CN");
+  await expect(detail).toBeVisible();
+  await expect(detail.getByRole("button", { name: "播放动图" })).toBeVisible();
+  await expect(detail.locator("#detail-steps")).toHaveAttribute("lang", "zh-CN");
 
   await page.goto("./?exercise=fedb-barbell-curl");
   const curl = page.getByRole("dialog", { name: "杠铃弯举" });
+  await expect(page).toHaveURL(/\/catalog\/\?exercise=fedb-barbell-curl$/);
   const languages = curl.getByRole("group", { name: "动作步骤语言" });
   const chinese = languages.getByRole("button", { name: "中文" });
   const english = languages.getByRole("button", { name: "English" });
@@ -89,11 +183,14 @@ test("detail keeps history, keyboard focus, share URL and GIF download", async (
   const reference = page.getByRole("dialog", { name: "死虫式静态保持" });
   await expect(reference.getByText("请在下方动作参考查看原站说明。")).toBeVisible();
   await expect(reference.getByRole("group", { name: "动作步骤语言" })).toHaveCount(0);
+  await reference.getByRole("button", { name: "关闭详情" }).click();
+  await expect(page).toHaveURL(/\/catalog\/$/);
+  await expect(page.getByRole("heading", { name: "全部动作" })).toBeFocused();
 });
 
 test("recover from a failed catalog request", async ({ page }) => {
   await page.route("**/manifest.json", (route) => route.abort());
-  await page.goto("./");
+  await page.goto("./catalog/");
   await expect(page.getByText("动作目录暂时无法加载。")).toBeVisible();
   await page.unroute("**/manifest.json");
   await page.getByRole("button", { name: "重新加载" }).click();
@@ -137,22 +234,23 @@ test("animation metadata reports published bytes and playback requests one forma
   await expect(card.locator("img")).toHaveAttribute("src", coverURL);
   expect(fetched).toEqual([]);
 
-  await page.goto(`./?exercise=${item.id}`);
-  const dialog = page.getByRole("dialog", { name: item.name });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator("#detail-image")).toHaveJSProperty("currentSrc", coverURL);
-  await expect(dialog.locator("picture source")).toHaveCount(0);
+  await page.goto(`./exercise/?exercise=${item.id}`);
+  const detail = page.getByRole("dialog", { name: item.name });
+  await expect(detail).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/catalog/\\?exercise=${item.id}$`));
+  await expect(detail.locator("#detail-image")).toHaveJSProperty("currentSrc", coverURL);
+  await expect(detail.locator("picture source")).toHaveCount(0);
   expect(fetched).toEqual([]);
   const loaded = page.waitForResponse((asset) => new URL(asset.url()).pathname.endsWith(webpPath));
-  await dialog.getByRole("button", { name: "播放动图" }).click();
+  await detail.getByRole("button", { name: "播放动图" }).click();
   const image = await loaded;
   expect((await image.body()).length).toBe(formats.webp.bytes);
   expect(formats.webp.bytes).toBeLessThan(formats.gif.bytes);
-  await expect(dialog.locator("#detail-image")).toHaveJSProperty("currentSrc", image.url());
+  await expect(detail.locator("#detail-image")).toHaveJSProperty("currentSrc", image.url());
   expect(fetched).toEqual([new URL(image.url()).pathname]);
-  await expect(dialog.getByRole("link", { name: "下载 GIF" })).toHaveAttribute("href", new URL(gifPath, page.url()).href);
-  await dialog.getByRole("button", { name: "停止动图" }).click();
-  await expect(dialog.locator("#detail-image")).toHaveJSProperty("currentSrc", coverURL);
-  await expect(dialog.locator("picture source")).toHaveCount(0);
+  await expect(detail.getByRole("link", { name: "下载 GIF" })).toHaveAttribute("href", new URL(gifPath, response.url()).href);
+  await detail.getByRole("button", { name: "停止动图" }).click();
+  await expect(detail.locator("#detail-image")).toHaveJSProperty("currentSrc", coverURL);
+  await expect(detail.locator("picture source")).toHaveCount(0);
   expect(fetched).toEqual([new URL(image.url()).pathname]);
 });

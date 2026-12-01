@@ -21,6 +21,7 @@ export interface Exercise {
   secondary_muscles?: string[];
   equipment: string;
   movement_type: string;
+  difficulty?: ExerciseDifficulty;
   artwork: string | null;
   animation: string | null;
   animation_formats?: { gif: AnimationFile; webp?: AnimationFile };
@@ -34,12 +35,15 @@ export interface Exercise {
 
 export const scopes = ["all", "artwork", "animation"] as const;
 export type CatalogScope = (typeof scopes)[number];
+export const difficultyLabels = { beginner: "入门", intermediate: "进阶", expert: "高级" } as const;
+export type ExerciseDifficulty = keyof typeof difficultyLabels;
 
 export interface CatalogFilters {
   query: string;
   muscle: string;
   equipment: string;
   source: string;
+  difficulty: ExerciseDifficulty | "";
   scope: CatalogScope;
 }
 
@@ -48,6 +52,7 @@ export const defaultFilters: CatalogFilters = {
   muscle: "",
   equipment: "",
   source: "",
+  difficulty: "",
   scope: "all",
 };
 
@@ -76,6 +81,7 @@ export function filterExercises(exercises: IndexedExercise[], filters: CatalogFi
     return (!filters.muscle || muscles.includes(filters.muscle)) &&
       (!filters.equipment || item.equipment === filters.equipment) &&
       (!filters.source || sources.includes(filters.source)) &&
+      (!filters.difficulty || item.difficulty === filters.difficulty) &&
       (filters.scope === "all" || Boolean(item[filters.scope])) &&
       terms.every((term) => searchTerms.some((value) => value.includes(term)));
   });

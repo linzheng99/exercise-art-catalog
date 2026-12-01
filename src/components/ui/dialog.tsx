@@ -15,7 +15,7 @@ function DialogContent({ className, children, ...props }: Omit<ComponentProps<ty
     <RadixDialog.Portal>
       <RadixDialog.Overlay asChild>
         <motion.div
-          className="detail-overlay"
+          className="fixed inset-0 z-20 bg-[rgb(13_10_15/69%)]"
           initial={reducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.16 }}
@@ -24,7 +24,10 @@ function DialogContent({ className, children, ...props }: Omit<ComponentProps<ty
       <RadixDialog.Content asChild {...props}>
         <motion.div
           data-slot="dialog-content"
-          className={cn("detail-dialog rounded-xl bg-popover text-popover-foreground outline-none", className)}
+          className={cn(
+            "fixed inset-0 z-21 m-auto grid h-max max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-[0_24px_80px_rgb(8_5_10/35%)] outline-none tablet:max-h-[calc(100dvh-48px)] tablet:w-[min(100%-48px,1110px)]",
+            className,
+          )}
           initial={reducedMotion ? false : { opacity: 0, scale: 0.985 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.16 }}

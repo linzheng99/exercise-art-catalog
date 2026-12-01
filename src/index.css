@@ -1,9 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "./styles.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
+  --font-sans: "Avenir Next", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--text);
   --color-popover: var(--surface);
@@ -18,4 +20,105 @@
   --color-input: var(--line);
   --color-ring: var(--accent);
   --color-destructive: #f87171;
+  --color-surface: var(--surface);
+  --color-visual: var(--visual);
+  --color-highlight: var(--accent);
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-ink);
+  --color-selection: var(--selected-surface);
+  --color-selection-foreground: var(--selected-text);
+  --color-selection-border: var(--selected-line);
+  --radius-tile: 14px;
+}
+
+@theme {
+  --breakpoint-wide: 1051px;
+  --breakpoint-tablet: 721px;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: #f7f4ed;
+    --surface: #fffdf8;
+    --panel: #eeebe4;
+    --line: #ded8cc;
+    --text: #241f20;
+    --muted: #625a56;
+    --accent: #b94125;
+    --ink: #fff;
+    --action: #b23e2b;
+    --action-ink: var(--ink);
+    --visual: #eae5df;
+    --selected-surface: #fae5da;
+    --selected-text: #842c18;
+    --selected-line: #e1a690;
+    @apply bg-background text-foreground;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --background: #100e12;
+    --surface: #211a22;
+    --panel: #2c222b;
+    --line: #3e303b;
+    --text: #faf5f0;
+    --muted: #bfb4bd;
+    --accent: #ff9c81;
+    --ink: #251510;
+    --action: #ff8154;
+    --visual: #2c282b;
+    --selected-surface: #40271f;
+    --selected-text: #ffbca6;
+    --selected-line: #865245;
+  }
+
+  button, select {
+    @apply cursor-pointer;
+  }
+
+  a {
+    @apply underline-offset-[0.24em];
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-highlight;
+  }
+
+  [tabindex="-1"]:focus {
+    @apply outline-none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      @apply transition-none!;
+    }
+  }
+}
+
+@utility site-shell {
+  @apply mx-auto w-[calc(100%-30px)] max-w-[1280px] tablet:w-[calc(100%-52px)] wide:w-[calc(100%-96px)];
+}
+
+@utility inline-link {
+  @apply inline-flex items-center gap-[7px] text-sm font-bold text-highlight hover:underline;
+}
+
+@utility catalog-heading {
+  @apply text-[clamp(2.1rem,4.4vw,4rem)] leading-[1.15] font-black tracking-[-0.06em];
+}
+
+@utility catalog-padding {
+  @apply pt-[25px] pb-[39px] tablet:pt-11 tablet:pb-[65px];
+}
+
+@utility catalog-message {
+  @apply grid justify-items-center gap-3 px-5 py-[54px] text-center text-muted-foreground;
+}
+
+@utility hero-glow {
+  &::before {
+    @apply pointer-events-none absolute inset-x-0 -inset-y-[8%] -z-1 content-[''];
+    background: radial-gradient(ellipse at 53% 54%, rgb(231 119 84 / 26%), rgb(177 78 91 / 12%) 37%, transparent 71%);
+  }
 }

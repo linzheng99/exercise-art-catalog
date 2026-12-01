@@ -1,13 +1,9 @@
 import type { Exercise } from "./catalog";
+import { siteURL } from "./site-navigation";
 
 interface Manifest {
   schema_version: 1;
   exercises: Exercise[];
-}
-
-export function siteURL(path: string) {
-  const base = new URL(import.meta.env.BASE_URL, window.location.href);
-  return new URL(path, base);
 }
 
 export async function fetchExercises(signal: AbortSignal): Promise<Exercise[]> {

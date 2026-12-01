@@ -6,8 +6,8 @@
 
 ## 图鉴内容
 
-- **查找动作**　按动作名称、肌群、器械或来源搜索和筛选，结果每页显示 24 个动作。
-- **查看动作**　详情默认显示中文步骤，点 **English** 可查看英文。原创动作档案还提供常见错误，仅有来源链接的条目可从详情打开原站说明。
+- **查找动作**　从肌群图鉴选主要训练部位，进入已筛选的动作列表，再按入门、进阶或高级筛选。也可搜索动作名称、别名和拼音，或筛选器械、细分肌群和来源。结果每页显示 24 个动作。
+- **查看动作**　点击卡片后在动作列表上打开详情弹窗，默认显示中文步骤，点 **English** 可查看英文。原创动作档案还提供常见错误，仅有来源链接的条目可从详情打开原站说明。
 - **复用插画**　可下载透明 PNG。目录提供 JSON，其中的插画与动图路径相对于目录文件解析。
 
 ## 在其他项目按需加载素材
@@ -61,14 +61,14 @@ function mountExercisePreview(container, item, manifestURL) {
 
 ## 本地运行
 
-使用 Node.js 22.14 或更高版本。前端使用 React、TypeScript 和 Vite。
+使用 Node.js 22.14 或更高版本。前端使用 React、TypeScript、Vite、Tailwind CSS v4 和 shadcn/ui。布局及交互状态使用组件内的 Tailwind 工具类，公共主题和断点集中在 `src/index.css`。
 
 ```sh
 npm ci
 npm run dev
 ```
 
-打开 [http://127.0.0.1:4173](http://127.0.0.1:4173)。`npm run build` 合并 Markdown 与本地资料快照，再由 Vite 把网站和素材输出到 `dist/`。用 `npm run preview` 预览构建产物。分享入口形如 `?exercise=glute-bridge`。
+打开 [本地预览](http://127.0.0.1:4173)。`npm run build` 合并 Markdown 与本地资料快照，再由 Vite 把首页、肌群图鉴 `muscles/`、动作列表 `catalog/` 和素材输出到 `dist/`。用 `npm run preview` 预览构建产物。分享 `catalog/?exercise=glute-bridge` 可打开动作弹窗，旧版 `?exercise=glute-bridge` 和 `exercise/?exercise=glute-bridge` 链接也可用。
 
 ```sh
 npm run check
@@ -96,7 +96,7 @@ npm run test:e2e
 
 ## 动作来源
 
-- `sources/library/free-exercise-db.json` 保存 876 条公开文字记录和上游文件的 Git 对象摘要。原始字段包括动作名称、器械、肌群、类别、难度和英文步骤。站点构建时转换分类名称，并与项目撰写的中文动作档案合并。[Free Exercise DB](https://github.com/yuhonas/free-exercise-db) · [Unlicense](https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE.md)
+- `sources/library/free-exercise-db.json` 保存 876 条公开文字记录和上游文件的 Git 对象摘要。原始字段包括动作名称、器械、肌群、类别、难度和英文步骤。站点构建时转换分类名称，并与项目撰写的中文动作档案合并。清单用可选字段 `difficulty` 保留来源难度，缺少来源分级时显示「未标注」。[Free Exercise DB](https://github.com/yuhonas/free-exercise-db) · [Unlicense](https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE.md)
 - `sources/library/free-exercise-db.zh-CN.json` 保存与上游快照对应的简体中文机器译文。更新英文步骤时同步更新译文和 `blob_sha`。已有中文动作档案优先使用撰写的步骤。构建保留 `manifest.json` 的 `steps` 与 `steps_language`，用可选字段 `steps_translations` 提供另一种语言。
 - `sources/library/references.json` 维护常见动作的中文名称、检索词和已匹配的 MuscleWiki、RepDB 动作页。`sources/library/website-references.json` 收录两站各 4 个额外变式的简短中文介绍与原站链接。[MuscleWiki](https://musclewiki.com/exercises) · [RepDB](https://exercise-dataset.com/)
 - 原创插画条目的主要肌群指画面中强调的部位，其他参与肌群列在辅助肌群。第三方动作图、视频和整包数据各自遵循上游许可。[Free Exercise DB 图片说明](https://github.com/wrkout/exercises.json/blob/master/CONTRIBUTING.md#exercise-images) · [MuscleWiki 条款](https://musclewiki.com/terms) · [RepDB 数据许可](https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md)

@@ -63,7 +63,6 @@ async function readExercise(filename) {
 
 const exercises = await Promise.all(names.map(readExercise));
 exercises.sort((first, second) => Number(Boolean(second.animation)) - Number(Boolean(first.animation)));
-if (!exercises.some(({ id }) => id === 'front-squat')) throw new Error('首页需要杠铃前蹲插画');
 const catalog = await mergeReferenceLibrary(exercises);
 catalog.exercises = catalog.exercises.map(withArtwork);
 

@@ -75,6 +75,7 @@ function referenceExercise(raw, indexes, { english, chinese }) {
     secondary_muscles: translatedMuscles.slice(1),
     equipment: equipmentOverrides[raw.id] ?? equipment[raw.equipment] ?? raw.equipment ?? '未标注',
     movement_type: categories[raw.category] ?? raw.category,
+    difficulty: raw.level,
     artwork: null,
     animation: null,
     steps: english,
@@ -87,7 +88,7 @@ function referenceExercise(raw, indexes, { english, chinese }) {
   };
 }
 
-function withReferenceLinks(item, indexes, instructions) {
+function withReferenceLinks(item, indexes, instructions, difficultyById) {
   const id = projectIDs[item.id];
   if (!id) return item;
   const linked = additionalSources(id, indexes).filter(({ title }) => !item.sources.some((source) => source.title === title));
@@ -96,6 +97,7 @@ function withReferenceLinks(item, indexes, instructions) {
     ...item,
     sources: [...item.sources, ...linked],
     source_id: id,
+    difficulty: difficultyById.get(id),
     ...(english.length ? { steps_translations: { en: english } } : {}),
   };
 }
@@ -106,6 +108,7 @@ export async function mergeReferenceLibrary(illustrated) {
     readJSON('free-exercise-db.zh-CN.json'),
   ]);
   const originalIDs = new Set(snapshot.exercises.map(({ id }) => id));
+  const difficultyById = new Map(snapshot.exercises.map(({ id, level }) => [id, level]));
   const mappedIDs = new Set(illustrated.map(({ id }) => projectIDs[id]).filter(Boolean));
   const indexedIDs = [...mappedIDs, ...Object.values(indexes).flatMap(Object.keys)];
   if (originalIDs.size !== snapshot.exercises.length || indexedIDs.some((id) => !originalIDs.has(id))) {
@@ -130,7 +133,7 @@ export async function mergeReferenceLibrary(illustrated) {
     references.push({ ...item, name_language: 'zh-CN', artwork: null, animation: null, steps: [], mistakes: [], sources: [item.source] });
   }
   references.sort((first, second) => Number(first.name_language === 'en') - Number(second.name_language === 'en'));
-  const exercises = [...illustrated.map((item) => withReferenceLinks(item, indexes, instructions)), ...references];
+  const exercises = [...illustrated.map((item) => withReferenceLinks(item, indexes, instructions, difficultyById)), ...references];
   if (new Set(exercises.map(({ id }) => id)).size !== exercises.length) throw new Error('动作目录存在重复的站内标识');
 
   return {

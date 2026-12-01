@@ -1,59 +1,37 @@
-import { Play } from "lucide-react";
+import { ArrowUpRight, ImageOff } from "lucide-react";
+import { DifficultyBadge } from "@/components/difficulty-badge";
 import type { IndexedExercise } from "@/lib/catalog";
-import { siteURL } from "@/lib/catalog-client";
+import { catalogURL, siteURL } from "@/lib/site-navigation";
 
-export type OpenExercise = (id: string, trigger: HTMLButtonElement) => void;
-
-export function ExerciseGallery({ exercises, onOpen }: { exercises: IndexedExercise[]; onOpen: OpenExercise }) {
+export function ExerciseGallery({ exercises, muscle }: { exercises: IndexedExercise[]; muscle: string }) {
   if (!exercises.length) return null;
 
   return (
-    <ul className="exercise-grid" id="exercise-grid" aria-label="动作列表">
+    <ul className="grid grid-cols-2 gap-2 tablet:grid-cols-3 tablet:gap-3.5 wide:grid-cols-4" aria-label="动作列表">
       {exercises.map(({ item }) => (
         <li key={item.id}>
-          <button className="exercise-card" type="button" data-id={item.id} aria-haspopup="dialog"
-            onClick={(event) => onOpen(item.id, event.currentTarget)}>
-            <span className="card-visual"><img src={item.artwork ? siteURL(item.artwork).href : undefined} alt="" decoding="async" loading="lazy" /></span>
-            <span className="card-copy">
-              <span className="card-name" lang={item.name_language ?? "zh-CN"}>{item.name}</span>
-              <span className="card-english" lang="en">{item.english_name}</span>
-              <span className="card-meta">
-                <span className="card-muscle">{item.muscle}</span>
-                <span className="card-equipment">{item.equipment}</span>
-                {item.animation && <span className="card-motion"><Play className="play-icon" aria-hidden="true" />动图</span>}
-              </span>
+          <a data-route className="exercise-card block h-full overflow-hidden rounded-tile border border-border bg-surface transition-[border-color,translate] duration-180 hover:-translate-y-0.5 hover:border-highlight"
+            href={catalogURL(muscle, item.id).href} data-id={item.id} aria-haspopup="dialog">
+            <span className="relative grid aspect-[1.18] w-full place-items-center bg-visual text-muted-foreground tablet:aspect-[1.56]" aria-hidden="true">
+              {item.artwork ? <img className="absolute inset-0 size-full object-contain px-4 py-[9px]" src={siteURL(item.artwork).href} alt="" decoding="async" loading="lazy" /> : <ImageOff size={22} />}
             </span>
-          </button>
+            <div className="grid grid-rows-[3.5rem_auto] gap-[9px] p-2 tablet:grid-rows-[3.875rem_auto] tablet:px-[13px] tablet:py-3">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-[5px]">
+                <div>
+                  <h3 className="line-clamp-2 text-sm leading-[1.3] font-extrabold wrap-anywhere tablet:text-base" lang={item.name_language ?? "zh-CN"} title={item.name}>{item.name}</h3>
+                  {item.name !== item.english_name && <p className="mt-[3px] truncate text-[12px] leading-[1.37] text-muted-foreground" lang="en" title={item.english_name}>{item.english_name}</p>}
+                </div>
+                <ArrowUpRight className="w-[13px] text-highlight tablet:w-[17px]" size={17} aria-hidden="true" />
+              </div>
+              <div className="grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-[7px] gap-y-1 text-[11px] text-muted-foreground tablet:grid-cols-[max-content_repeat(2,minmax(0,1fr))] tablet:text-[12px]">
+                <DifficultyBadge level={item.difficulty} />
+                <span className="truncate" title={item.muscle}>{item.muscle}</span>
+                <span className="truncate max-tablet:col-span-full" title={item.equipment}>{item.equipment}</span>
+              </div>
+            </div>
+          </a>
         </li>
       ))}
     </ul>
-  );
-}
-
-export function ExerciseReferences({ exercises, onOpen }: { exercises: IndexedExercise[]; onOpen: OpenExercise }) {
-  if (!exercises.length) return null;
-
-  return (
-    <section className="reference-section" id="reference-section" aria-labelledby="reference-title">
-      <div className="reference-heading">
-        <h3 id="reference-title">动作资料</h3>
-        <p id="reference-count">{exercises.length} 条资料</p>
-      </div>
-      <ul className="reference-list" id="reference-list">
-        {exercises.map(({ item, sources }) => (
-          <li key={item.id}>
-            <button className="reference-row" type="button" data-id={item.id} aria-haspopup="dialog"
-              onClick={(event) => onOpen(item.id, event.currentTarget)}>
-              <span className="reference-name">
-                <span className="reference-name-primary" lang={item.name_language ?? "zh-CN"}>{item.name}</span>
-                {item.name !== item.english_name && <span className="reference-name-english" lang="en">{item.english_name}</span>}
-              </span>
-              <span className="reference-meta">{item.muscle} · {item.equipment}</span>
-              <span className="reference-sources" lang="en">{sources.join(" · ")}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

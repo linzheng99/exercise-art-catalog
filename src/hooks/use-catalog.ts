@@ -7,11 +7,12 @@ export type CatalogState =
   | { status: "error" }
   | { status: "ready"; exercises: Exercise[] };
 
-export function useCatalog() {
+export function useCatalog(enabled: boolean) {
   const [catalog, setCatalog] = useState<CatalogState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (!enabled || catalog.status !== "loading") return;
     const request = new AbortController();
     fetchExercises(request.signal).then(
       (exercises) => {
@@ -22,7 +23,7 @@ export function useCatalog() {
       },
     );
     return () => request.abort();
-  }, [attempt]);
+  }, [attempt, catalog.status, enabled]);
 
   function retry() {
     setCatalog({ status: "loading" });
