@@ -281,7 +281,8 @@ test("recover from a failed catalog request", async ({ page }) => {
 test("data integration copies the lite address and downloads either catalog", async ({ page, context, request }) => {
   const index = await request.get("./manifest-lite.json");
   const full = await request.get("./manifest.json");
-  expect(index.ok() && full.ok()).toBe(true);
+  const activities = await request.get("./activities.json");
+  expect(index.ok() && full.ok() && activities.ok()).toBe(true);
   expect((await index.body()).length).toBeLessThan((await full.body()).length / 2);
 
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -300,6 +301,7 @@ test("data integration copies the lite address and downloads either catalog", as
   for (const { label, url, filename } of [
     { label: "下载轻量目录", url: index.url(), filename: "exercise-art-catalog-lite.json" },
     { label: "下载完整目录", url: full.url(), filename: "exercise-art-catalog.json" },
+    { label: "下载运动项目与 MET", url: activities.url(), filename: "exercise-art-activities.json" },
   ]) {
     const link = guide.getByRole("link", { name: label });
     await expect(link).toHaveAttribute("href", url);
@@ -313,6 +315,87 @@ test("data integration copies the lite address and downloads either catalog", as
   await expect(trigger).toBeFocused();
   await page.getByRole("contentinfo").getByRole("button", { name: "数据接入" }).click();
   await expect(guide).toBeVisible();
+});
+
+test("browse activity categories and share energy inputs across activities and actions", async ({ page }) => {
+  const jsonRequests: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith(".json")) jsonRequests.push(path);
+  });
+  await page.goto("./activities/");
+  const water = page.getByRole("link", { name: /^游泳与水上/ });
+  await expect(water).toContainText("7 个项目");
+  expect(jsonRequests).toEqual(["/exercise-art-catalog/activities.json"]);
+  await water.click();
+  await expect(page).toHaveURL(/activities\/\?category=water$/);
+  const swimming = page.getByRole("button", { name: /^自由泳 休闲慢速/ });
+  await swimming.click();
+  const calculator = page.getByRole("dialog").getByRole("region", { name: "热量估算" });
+  const result = calculator.getByRole("status");
+  const weight = calculator.getByRole("spinbutton", { name: "体重（kg）" });
+  const duration = calculator.getByRole("spinbutton", { name: "活动时长（分钟）" });
+  await expect(weight).toHaveValue("70");
+  await expect(duration).toHaveValue("30");
+  await expect(result).toContainText("约 203 kcal");
+  await weight.fill("80");
+  await duration.fill("45");
+  await expect(result).toContainText("约 348 kcal");
+  await expect(result).toContainText("约 288 kcal");
+  await weight.fill("");
+  await expect(weight).toHaveValue("");
+  await expect(result).not.toContainText("kcal");
+  await weight.blur();
+  await expect(weight).toHaveValue("80");
+  await calculator.getByText("计算公式", { exact: true }).click();
+  await expect(calculator.getByText(/MET × 体重.*60/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(swimming).toBeFocused();
+
+  await page.getByRole("link", { name: "返回全部运动项目" }).click();
+  await page.getByRole("link", { name: "返回训练分类" }).click();
+  await page.getByRole("link", { name: /^户外与爬山/ }).click();
+  await expect(page).toHaveURL(/activities\/\?category=outdoor$/);
+  await page.getByRole("button", { name: /^爬山/ }).click();
+  await expect(weight).toHaveValue("80");
+  await expect(duration).toHaveValue("45");
+  await expect(result).toContainText("约 420 kcal");
+  await expect(result).toContainText("约 360 kcal");
+  await expect(calculator.getByRole("link", { name: /来源 17035/ })).toHaveAttribute("href", "https://pacompendium.com/walking/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto("./catalog/?exercise=glute-bridge");
+  await expect(weight).toHaveValue("80");
+  await expect(duration).toHaveValue("45");
+  await page.reload();
+  await expect(weight).toHaveValue("80");
+  await expect(duration).toHaveValue("45");
+
+  await page.evaluate(() => {
+    localStorage.setItem("exercise-art.energy-inputs", JSON.stringify({ state: { weight: "82", duration: "" }, version: 0 }));
+  });
+  await page.reload();
+  await expect(weight).toHaveValue("82");
+  await expect(duration).toHaveValue("30");
+});
+
+test("all exercises have an estimate with a traceable basis", async ({ page, request }) => {
+  const response = await request.get("./manifest.json");
+  const { exercises }: { exercises: Exercise[] } = await response.json();
+  expect(exercises.length).toBeGreaterThan(0);
+  for (const exercise of exercises) {
+    expect(exercise.energy_profiles?.length, exercise.id).toBeGreaterThan(0);
+    expect(["activity_match", "category_proxy"]).toContain(exercise.energy_estimation_basis);
+  }
+  await page.goto("./catalog/?exercise=bodyweight-squat");
+  const calculator = page.getByRole("dialog").getByRole("region", { name: "热量估算" });
+  await calculator.getByRole("spinbutton", { name: "体重（kg）" }).fill("70");
+  await calculator.getByRole("spinbutton", { name: "活动时长（分钟）" }).fill("20");
+  await expect(calculator.getByRole("status")).toContainText("约 70 kcal");
+  await calculator.getByRole("combobox", { name: "活动强度" }).selectOption("02057");
+  await expect(calculator.getByRole("status")).toContainText("约 152 kcal");
+  await page.goto("./catalog/?exercise=glute-bridge");
+  await expect(calculator.getByText("同类活动估算")).toBeVisible();
+  await expect(calculator.getByRole("status")).toContainText("kcal");
 });
 
 test("catalog requests only the lite index and the opened detail, then reuses the detail", async ({ page }) => {

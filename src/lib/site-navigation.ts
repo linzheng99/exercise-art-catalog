@@ -1,7 +1,9 @@
+import { activityCategories } from "./activities";
+import type { ActivityCategory } from "./activities";
 import { trainingTypes } from "./catalog";
 import type { TrainingType } from "./catalog";
 
-const paths = { home: "", muscles: "muscles/", catalog: "catalog/" } as const;
+const paths = { home: "", muscles: "muscles/", catalog: "catalog/", activities: "activities/" } as const;
 export type SitePage = keyof typeof paths;
 
 export interface CatalogBrowse {
@@ -12,6 +14,7 @@ export interface CatalogBrowse {
 export interface SiteRoute extends CatalogBrowse {
   page: SitePage;
   exercise: string;
+  activityCategory?: ActivityCategory;
 }
 
 const defaultBrowse: CatalogBrowse = { muscle: "", trainingType: "" };
@@ -27,6 +30,12 @@ export function siteURL(path = "") {
 
 export function pageURL(page: SitePage) {
   return siteURL(paths[page]);
+}
+
+export function activitiesURL(category?: ActivityCategory) {
+  const url = pageURL("activities");
+  if (category) url.searchParams.set("category", category);
+  return url;
 }
 
 export function catalogURL({ muscle, trainingType, exercise }: Partial<Omit<SiteRoute, "page">> = {}) {
@@ -51,6 +60,12 @@ export function routeForURL(url: URL): SiteRoute | undefined {
 
   if (matches(pageURL("home").pathname) && (exercise || url.hash === "#catalog")) {
     return { page: "catalog", muscle, trainingType, exercise };
+  }
+
+  if (matches(pageURL("activities").pathname)) {
+    const category = url.searchParams.get("category");
+    const activityCategory = activityCategories.find(({ id }) => id === category)?.id;
+    return { page: "activities", ...defaultBrowse, exercise: "", activityCategory };
   }
 
   const page = (Object.keys(paths) as SitePage[]).find((key) => matches(pageURL(key).pathname));

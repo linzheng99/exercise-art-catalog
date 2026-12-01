@@ -1,11 +1,12 @@
 import { useMemo } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { ActivityCategoryCards } from "@/components/activity-category-cards";
 import type { CatalogState } from "@/hooks/use-catalog";
 import { trainingTypeFor, trainingTypes } from "@/lib/catalog";
 import type { TrainingType } from "@/lib/catalog";
 import { muscleGroupFor, muscleGroups } from "@/lib/muscle-groups";
 import type { MuscleGroup } from "@/lib/muscle-groups";
-import { catalogURL, siteURL } from "@/lib/site-navigation";
+import { catalogURL, pageURL, siteURL } from "@/lib/site-navigation";
 
 const trainingExamples = {
   stretching: "小腿、肩部与髋部拉伸",
@@ -40,7 +41,7 @@ export function TrainingCategories({ catalog }: { catalog: CatalogState }) {
       <div className="mb-[17px] flex items-baseline justify-between gap-3 tablet:mb-[22px]">
         <div>
           <h1 className="text-[clamp(2.1rem,4.4vw,4rem)] leading-[1.15] font-black tracking-[-0.06em]" id="training-categories-title">训练分类</h1>
-          <p className="mt-[9px] text-muted-foreground">按训练类型或主要肌群浏览。</p>
+          <p className="mt-[9px] text-muted-foreground">按训练类型、运动项目或主要肌群浏览。</p>
         </div>
         <a data-route className="inline-flex items-center gap-[7px] text-sm font-bold text-highlight hover:underline max-tablet:shrink-0 max-tablet:text-[13px]"
           href={catalogURL().href}>查看全部动作 <ArrowUpRight size={15} aria-hidden="true" /></a>
@@ -68,6 +69,14 @@ export function TrainingCategories({ catalog }: { catalog: CatalogState }) {
             </li>
           ))}
         </ul>
+      </section>
+      <section className="mb-6 tablet:mb-8" aria-labelledby="activity-category-title">
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 tablet:mb-3">
+          <h2 className="text-base font-bold tablet:text-lg" id="activity-category-title">按运动项目浏览</h2>
+          <a data-route className="inline-flex items-center gap-1 text-sm font-bold text-highlight hover:underline"
+            href={pageURL("activities").href}>全部运动项目 <ArrowUpRight size={15} aria-hidden="true" /></a>
+        </div>
+        <ActivityCategoryCards />
       </section>
       <section aria-labelledby="muscle-groups-title">
         <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 tablet:mb-3">

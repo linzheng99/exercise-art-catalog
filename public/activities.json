@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "activities": [
+    {"id":"freestyle-easy","category":"水上","label":"自由泳 · 休闲慢速","code":"18240","met":5.8,"source":"https://pacompendium.com/water-activities/"},
+    {"id":"freestyle-fast","category":"水上","label":"自由泳 · 快速游","code":"18230","met":9.8,"source":"https://pacompendium.com/water-activities/"},
+    {"id":"breaststroke","category":"水上","label":"蛙泳 · 休闲","code":"18265","met":5.3,"source":"https://pacompendium.com/water-activities/"},
+    {"id":"backstroke","category":"水上","label":"仰泳 · 休闲","code":"18255","met":4.8,"source":"https://pacompendium.com/water-activities/"},
+    {"id":"water-aerobics","category":"水上","label":"水中有氧操 · 常规","code":"18355","met":5.5,"source":"https://pacompendium.com/water-activities/"},
+    {"id":"kayaking","category":"水上","label":"皮划艇 · 中等用力","code":"18100","met":5,"source":"https://pacompendium.com/water-activities/"},
+    {"id":"paddleboarding","category":"水上","label":"站立式桨板 · 常规","code":"18224","met":6.5,"source":"https://pacompendium.com/water-activities/"},
+    {"id":"hiking","category":"户外","label":"山野徒步 · 常速无负重","code":"17082","met":5.3,"source":"https://pacompendium.com/walking/"},
+    {"id":"uphill-hiking","category":"户外","label":"爬山 · 6–10% 坡度、无负重","code":"17035","met":7,"source":"https://pacompendium.com/walking/"},
+    {"id":"backpacking","category":"户外","label":"背负徒步 · 一般","code":"17010","met":7,"source":"https://pacompendium.com/walking/"},
+    {"id":"bouldering","category":"户外","label":"抱石攀岩 · 自由抱石","code":"15534","met":8.8,"source":"https://pacompendium.com/sports/"},
+    {"id":"leisure-cycling","category":"户外","label":"休闲骑行 · 低于约 16 km/h","code":"01010","met":4,"source":"https://pacompendium.com/bicycling/"},
+    {"id":"badminton","category":"球类","label":"羽毛球 · 休闲单双打","code":"15030","met":5.5,"source":"https://pacompendium.com/sports/"},
+    {"id":"table-tennis","category":"球类","label":"乒乓球 · 常规","code":"15660","met":4,"source":"https://pacompendium.com/sports/"},
+    {"id":"tennis-doubles","category":"球类","label":"网球 · 双打","code":"15680","met":6,"source":"https://pacompendium.com/sports/"},
+    {"id":"basketball-game","category":"球类","label":"篮球 · 正式比赛","code":"15040","met":8,"source":"https://pacompendium.com/sports/"},
+    {"id":"soccer","category":"球类","label":"足球 · 休闲踢球","code":"15610","met":7,"source":"https://pacompendium.com/sports/"},
+    {"id":"walking-soccer","category":"球类","label":"健走足球 · 步行规则","code":"15615","met":3.5,"source":"https://pacompendium.com/sports/"},
+    {"id":"ultimate","category":"球类","label":"极限飞盘 · 团队运动","code":"15250","met":8,"source":"https://pacompendium.com/sports/"},
+    {"id":"alpine-skiing","category":"冰雪","label":"高山滑雪 · 中等用力","code":"19160","met":6.3,"source":"https://pacompendium.com/winter-activities/"},
+    {"id":"ice-skating","category":"冰雪","label":"滑冰 · 常规","code":"19030","met":7,"source":"https://pacompendium.com/winter-activities/"},
+    {"id":"hatha-yoga","category":"身心与舞蹈","label":"哈他瑜伽 · 常规","code":"02150","met":2.3,"source":"https://pacompendium.com/conditioning-exercise/"},
+    {"id":"mat-pilates","category":"身心与舞蹈","label":"垫上普拉提 · 传统","code":"02103","met":1.8,"source":"https://pacompendium.com/conditioning-exercise/"},
+    {"id":"tai-chi","category":"身心与舞蹈","label":"太极 · 一般练习","code":"15670","met":3.3,"source":"https://pacompendium.com/sports/"},
+    {"id":"square-dance","category":"身心与舞蹈","label":"广场舞 · 有氧舞步","code":"03029","met":7.3,"source":"https://pacompendium.com/dancing/"},
+    {"id":"slow-ballroom","category":"身心与舞蹈","label":"交谊舞 · 慢节奏","code":"03040","met":3,"source":"https://pacompendium.com/dancing/"}
+  ]
+}

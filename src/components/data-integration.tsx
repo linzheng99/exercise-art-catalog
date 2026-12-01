@@ -2,12 +2,13 @@ import { useState } from "react";
 import { Braces, Copy, Download, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { liteManifestPath } from "@/lib/catalog-client";
+import { activitiesPath, liteManifestPath } from "@/lib/catalog-client";
 import { siteURL } from "@/lib/site-navigation";
 
 const downloads = [
   { path: liteManifestPath, filename: "exercise-art-catalog-lite.json", label: "下载轻量目录" },
   { path: "manifest.json", filename: "exercise-art-catalog.json", label: "下载完整目录" },
+  { path: activitiesPath, filename: "exercise-art-activities.json", label: "下载运动项目与 MET" },
 ];
 
 export function DataIntegration({ className }: { className: string }) {

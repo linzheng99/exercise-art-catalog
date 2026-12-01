@@ -7,6 +7,7 @@
 ## 图鉴内容
 
 - **查找动作**　「训练分类」提供按主要肌群、拉伸和有氧三个入口。肌群卡片统计对应主要肌群的其他训练动作。三个入口都可以再按难度、器械或细分肌群筛选，每页显示 24 个动作。打开「全部动作」可搜索整个目录。
+- **浏览运动项目**　从「训练分类」直接进入水上、户外、球类、冰雪及身心舞蹈分类，点击具体项目查看热量。运动项目和图鉴动作共用体重和活动时长。
 - **查看动作**　点击卡片后在动作列表上打开详情弹窗，查看参考组数和每组次数或时长。步骤默认显示中文，点 **English** 可查看英文。原创动作档案还提供常见错误，仅有来源链接的条目可从详情打开原站说明。
 - **复用插画**　可下载透明 PNG，并从页脚的「数据接入」复制轻量目录地址、查看代码示例或下载 JSON。
 
@@ -17,10 +18,11 @@
 | 文件 | 用途 |
 | --- | --- |
 | `manifest-lite.json` | 全部动作的轻量索引。包含稳定的 `id`、名称、检索词、肌群、器械、难度、来源名称、封面、可选 GIF 地址和详情路径。 |
-| `exercise-details/<id>.json` | 单个动作的完整记录，包含中英文步骤、来源、训练参考和 GIF / WebP 元数据。 |
+| `exercise-details/<id>.json` | 单个动作的完整记录，包含中英文步骤、来源、训练参考、适用的热量估算参数和 GIF / WebP 元数据。 |
 | `manifest.json` | 兼容现有接入的完整目录，包含所有动作详情，适合批量导入和离线使用。 |
+| `activities.json` | 按项目和强度整理的 MET 记录，包含 `id`、`category`、`label`、`met`、来源编号 `code` 和链接 `source`。 |
 
-这些文件使用 `schema_version: 1`。两个动作目录返回 `exercises` 数组，单个详情返回 `exercise` 对象。解析 `detail`、`artwork`、`animation` 和 `animation_formats.*.path` 时统一使用目录文件的 URL 作基准。在线地址可从部署站点的「数据接入」复制。浏览器跨域访问需要托管端允许调用方的来源。
+这些文件使用 `schema_version: 1`。两个动作目录返回 `exercises` 数组，单个详情返回 `exercise` 对象，运动项目返回 `activities` 数组。解析 `detail`、`artwork`、`animation` 和 `animation_formats.*.path` 时统一使用目录文件的 URL 作基准。在线地址可从部署站点的「数据接入」复制。浏览器跨域访问需要托管端允许调用方的来源。
 
 ```js
 async function readJSON(url) {
@@ -91,6 +93,10 @@ function mountExercisePreview(container, item, manifestURL) {
 ```
 
 素材路径相对于 `manifest.json` 解析。跨域读取清单时，发布端需允许调用方的来源。站点构建将 GIF 长边缩至目标尺寸 400 px，WebP 尽可能保持原尺寸，长边最多 640 px。只有体积更小且保留帧数、帧时长、循环设置与透明通道的版本才会发布，编码结果按原文件内容缓存。
+
+## 热量估算
+
+每个图鉴动作与运动项目都提供基于成人标准 MET 的热量估算。完整记录用 `energy_profiles` 记录可选强度，用 `energy_estimation_basis` 区分匹配的 MET 参考与同类活动估算。[公式、所需输入与文献](docs/ENERGY.md)
 
 ## 本地运行
 

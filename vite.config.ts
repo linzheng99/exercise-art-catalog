@@ -8,7 +8,7 @@ export default defineConfig({
   base: "./",
   build: {
     rolldownOptions: {
-      input: ["index.html", "muscles/index.html", "catalog/index.html", "exercise/index.html"].map((path) =>
+      input: ["index.html", "muscles/index.html", "catalog/index.html", "exercise/index.html", "activities/index.html"].map((path) =>
         fileURLToPath(new URL(path, import.meta.url)),
       ),
     },

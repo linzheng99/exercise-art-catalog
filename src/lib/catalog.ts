@@ -1,3 +1,5 @@
+import type { EnergyEstimationBasis, EnergyProfile } from "./energy";
+
 export interface ExerciseSource {
   title: string;
   url: string;
@@ -31,6 +33,8 @@ export interface Exercise {
   movement_type: string;
   difficulty?: ExerciseDifficulty;
   training_volume?: ExerciseTrainingVolume;
+  energy_profiles?: EnergyProfile[];
+  energy_estimation_basis?: EnergyEstimationBasis;
   artwork: string | null;
   animation: string | null;
   animation_formats?: { gif: AnimationFile; webp?: AnimationFile };

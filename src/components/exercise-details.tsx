@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BarChart3, Dumbbell, Link, Pause, Play, Repeat2, X } from "lucide-react";
 import { DifficultyBadge } from "@/components/difficulty-badge";
+import { EnergyEstimate } from "@/components/energy-estimate";
 import { MuscleIllustration } from "@/components/muscle-atlas";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -155,6 +156,9 @@ function ExerciseContent({ item, browse, steps, stepsLanguage }: {
             <ul className={cn(detailList, "list-disc")} id="detail-mistakes">{item.mistakes.map((mistake, index) => <li key={index}>{mistake}</li>)}</ul>
           </section>
         )}
+        {item.energy_profiles?.length ? (
+          <div className="my-4"><EnergyEstimate profiles={item.energy_profiles} basis={item.energy_estimation_basis} /></div>
+        ) : null}
         <section className={detailSection}>
           <h3>动作参考</h3>
           <div className="mt-[5px] flex flex-wrap items-center gap-x-3.5 gap-y-[5px] text-sm text-highlight">
