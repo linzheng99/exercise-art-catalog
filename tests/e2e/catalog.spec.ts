@@ -8,22 +8,28 @@ test("the published subpath supports catalog search, filters and pagination", as
 
   await page.goto("./");
   const home = page.getByRole("main");
+  const footer = page.getByRole("contentinfo");
   await expect(page.getByAltText("复古运动海报风格的壶铃训练插画")).toHaveJSProperty("complete", true);
   await expect(home.getByText("从今天的第一个动作开始，一点一点变强。", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /GitHub|项目仓库/ })).toHaveCount(0);
+  await expect(page.getByRole("banner").getByRole("link", { name: /GitHub|项目仓库/ })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "主导航" }).getByRole("link", { name: "首页", exact: true })).toHaveCount(0);
   await expect(home.getByRole("img")).toHaveCount(1);
   await expect(home.locator('a[href*="exercise="], a[href*="muscle="]')).toHaveCount(0);
+  await expect(home.getByRole("link", { name: "下载目录 JSON" })).toHaveCount(0);
+  await expect(footer.getByRole("link", { name: "下载目录 JSON" })).toHaveAttribute("download", "exercise-art-catalog.json");
+  await expect(footer.getByRole("link", { name: "GitHub 仓库" })).toBeVisible();
   const entrances = home.getByRole("navigation", { name: "首页入口" });
-  await expect(entrances.getByRole("link", { name: "下载目录 JSON" })).toHaveAttribute("download", "exercise-art-catalog.json");
   await entrances.getByRole("link", { name: "浏览肌群图鉴" }).click();
   await expect(page).toHaveURL(/muscles\/$/);
   await page.reload();
   await expect(page.getByRole("heading", { name: "肌群图鉴" })).toBeVisible();
   await expect(page.getByRole("list", { name: "训练肌群" })).toBeVisible();
   await expect(page.getByRole("list", { name: "动作列表" })).toHaveCount(0);
-  await page.getByRole("link", { name: "查看全部动作" }).click();
+  await footer.getByRole("link", { name: "动作图鉴", exact: true }).click();
   await expect(page).toHaveURL(/catalog\/$/);
+  await expect(page.getByRole("banner").getByRole("link", { name: /GitHub|项目仓库/ })).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("link", { name: "Free Exercise DB", exact: true })).toHaveCount(0);
+  await expect(footer.getByRole("region", { name: "资料来源" }).getByRole("link")).toHaveCount(3);
   await expect(page.getByRole("list", { name: "训练肌群" })).toHaveCount(0);
   const count = page.locator("#result-count");
   await expect(count).toHaveText(`${exercises.length} 个动作`);
@@ -53,9 +59,11 @@ test("the published subpath supports catalog search, filters and pagination", as
 
   await page.getByRole("link", { name: "按肌群浏览" }).click();
   await expect(page).toHaveURL(/muscles\/$/);
-  await page.getByRole("list", { name: "训练肌群" }).getByRole("link", { name: /^背部/ }).click();
   const backMuscles = ["背阔肌", "中背部", "下背部", "斜方肌", "斜方肌中束", "菱形肌"];
   const backExercises = exercises.filter(({ muscle }) => backMuscles.includes(muscle));
+  const backCard = page.getByRole("list", { name: "训练肌群" }).getByRole("link", { name: /^背部/ });
+  await expect(backCard).toContainText(`${backExercises.length} 个动作`);
+  await backCard.click();
   await expect(page).toHaveURL(/catalog\/\?muscle=back$/);
   await expect(page.getByRole("list", { name: "训练肌群" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "背部动作" })).toBeFocused();

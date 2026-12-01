@@ -33,8 +33,6 @@ export function SiteHeader({ page, dark, onToggleTheme }: { page: SitePage; dark
             <a data-route className={navLink} href={pageURL("catalog").href} aria-current={page === "catalog" ? "page" : undefined}>动作图鉴</a>
           </nav>
           <div className={cn("flex items-center justify-self-end gap-3.5", home && "col-start-2 row-start-2 tablet:col-start-3 tablet:row-start-1")}>
-            {!home && <a className="hidden items-center gap-1.5 text-sm font-[650] text-muted-foreground hover:text-highlight tablet:inline-flex"
-              href={repository} lang="en">GitHub <ArrowUpRight size={14} aria-hidden="true" /></a>}
             <Button type="button" variant="ghost" size="icon-sm" className="size-9 rounded-lg hover:text-highlight" aria-label={themeAction} title={themeAction} onClick={onToggleTheme}>
               <ThemeIcon aria-hidden="true" />
             </Button>
@@ -52,12 +50,9 @@ export function Home() {
         <h1 className="text-[clamp(2.6rem,10.5vw,3.75rem)] leading-[1.08] font-black tracking-[-0.058em] tablet:text-[clamp(3rem,6.05vw,6rem)]"
           id="home-title">运动动作<span className="block text-highlight">插画图鉴</span></h1>
         <p className="mt-[13px] max-w-[26em] text-[clamp(15px,1.35vw,17px)] leading-[1.8] text-muted-foreground tablet:mt-[19px]">从今天的第一个动作开始，一点一点变强。</p>
-        <nav className="mt-[17px] flex flex-wrap gap-[7px] tablet:mt-[25px] tablet:gap-[11px]" aria-label="首页入口">
+        <nav className="mt-[17px] tablet:mt-[25px]" aria-label="首页入口">
           <Button asChild variant="action" size="catalog" className={homeButton}>
             <a data-route href={pageURL("muscles").href}>浏览肌群图鉴 <ArrowRight aria-hidden="true" /></a>
-          </Button>
-          <Button asChild variant="surface" size="catalog" className={homeButton}>
-            <a href={siteURL("manifest.json").href} download="exercise-art-catalog.json"><ArrowDownToLine aria-hidden="true" />下载目录 JSON</a>
           </Button>
         </nav>
       </div>
@@ -69,25 +64,47 @@ export function Home() {
   );
 }
 
-export function SourceLinks() {
-  return (
-    <section className="mb-8 flex flex-wrap items-baseline gap-x-5 gap-y-2.5 border-t border-border pt-5 text-[13px] text-muted-foreground" aria-labelledby="origins-title">
-      <h2 className="font-[750] text-foreground" id="origins-title">原站动作库</h2>
-      <a href="https://yuhonas.github.io/free-exercise-db/" lang="en">Free Exercise DB</a>
-      <a href="https://musclewiki.com/exercises" lang="en">MuscleWiki</a>
-      <a href="https://exercise-dataset.com/" lang="en">RepDB</a>
-    </section>
-  );
-}
+const footerHeading = "mb-2 font-bold text-highlight tablet:mb-3";
+const footerLink = "inline-flex min-h-7 items-center gap-1.5 hover:text-highlight hover:underline";
+const sourceLinks = [
+  { name: "Free Exercise DB", url: "https://yuhonas.github.io/free-exercise-db/" },
+  { name: "MuscleWiki", url: "https://musclewiki.com/exercises" },
+  { name: "RepDB", url: "https://exercise-dataset.com/" },
+];
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border">
-      <div className="site-shell flex min-h-[72px] flex-wrap items-center justify-between gap-x-[22px] gap-y-2.5 py-[13px] text-[13px] tablet:flex-nowrap">
-        <p className="font-[750]">Exercise Art <span className="font-medium text-muted-foreground">· 运动动作图鉴</span></p>
-        <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2.5 text-muted-foreground [&>a:hover]:text-highlight">
-          <a className="flex items-center gap-1" href={siteURL("manifest.json").href} download="exercise-art-catalog.json"><ArrowDownToLine size={15} aria-hidden="true" />下载目录 JSON</a>
-          <a href={repository}>项目仓库</a>
+    <footer className="border-t border-border bg-surface">
+      <div className={cn("site-shell grid grid-cols-2 gap-x-4 gap-y-6 py-7 text-sm tablet:gap-x-6 tablet:py-9 wide:grid-cols-[1fr_1fr_1fr_1.15fr] wide:gap-x-0 wide:[&>*+*]:border-l wide:[&>*+*]:border-border wide:[&>*+*]:pl-7")}>
+        <nav aria-labelledby="footer-browse">
+          <h2 className={footerHeading} id="footer-browse">浏览目录</h2>
+          <ul className="space-y-0.5">
+            <li><a data-route className={footerLink} href={pageURL("home").href}>首页</a></li>
+            <li><a data-route className={footerLink} href={pageURL("muscles").href}>肌群图鉴</a></li>
+            <li><a data-route className={footerLink} href={pageURL("catalog").href}>动作图鉴</a></li>
+            <li><a className={footerLink} href={siteURL("manifest.json").href} download="exercise-art-catalog.json"><ArrowDownToLine size={14} aria-hidden="true" />下载目录 JSON</a></li>
+          </ul>
+        </nav>
+        <section aria-labelledby="footer-sources">
+          <h2 className={footerHeading} id="footer-sources">资料来源</h2>
+          <ul className="space-y-0.5">
+            {sourceLinks.map(({ name, url }) => (
+              <li key={url}><a className={footerLink} href={url} lang="en">
+                {name} <ArrowUpRight size={14} className="shrink-0 text-highlight" aria-hidden="true" />
+              </a></li>
+            ))}
+          </ul>
+        </section>
+        <section aria-labelledby="footer-project">
+          <h2 className={footerHeading} id="footer-project">项目与许可</h2>
+          <ul className="space-y-0.5">
+            <li><a className={footerLink} href={repository}>GitHub 仓库 <ArrowUpRight size={14} className="shrink-0 text-highlight" aria-hidden="true" /></a></li>
+            <li><a className={footerLink} href={`${repository}#动作来源`}>来源与许可说明 <ArrowUpRight size={14} className="shrink-0 text-highlight" aria-hidden="true" /></a></li>
+          </ul>
+        </section>
+        <div>
+          <p className="text-[clamp(18px,2.5vw,24px)] leading-tight font-[850] tracking-[-0.055em]" lang="en">Exercise Art</p>
+          <p className="mt-2 text-muted-foreground">运动动作、训练肌群与插画。</p>
         </div>
       </div>
     </footer>

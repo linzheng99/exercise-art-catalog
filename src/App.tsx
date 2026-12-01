@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Catalog } from "@/components/catalog";
 import { ExerciseDetails } from "@/components/exercise-details";
 import { MuscleAtlas } from "@/components/muscle-atlas";
-import { Home, SiteFooter, SiteHeader, SourceLinks } from "@/components/site-chrome";
+import { Home, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { useCatalog } from "@/hooks/use-catalog";
 import { useSiteNavigation } from "@/hooks/use-site-navigation";
 import { useTheme } from "@/hooks/use-theme";
@@ -25,14 +25,9 @@ export function App() {
       <main className="site-shell flex-1" id="main" tabIndex={-1}>
         {route.page === "home" && <Home />}
         {route.page === "muscles" && <MuscleAtlas catalog={catalog} />}
-        {route.page === "catalog" && (
-          <>
-            <Catalog catalog={catalog} selectedMuscle={route.muscle} onRetry={retry} />
-            <SourceLinks />
-          </>
-        )}
+        {route.page === "catalog" && <Catalog catalog={catalog} selectedMuscle={route.muscle} onRetry={retry} />}
       </main>
-      {route.page !== "home" && <SiteFooter />}
+      <SiteFooter />
       {openExercise && <ExerciseDetails key={route.exercise} item={selected} muscle={route.muscle}
         onClose={closeExercise} onCloseAutoFocus={restoreExerciseFocus} />}
     </div>
