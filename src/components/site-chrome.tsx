@@ -6,8 +6,10 @@ import type { SitePage } from "@/lib/site-navigation";
 import { cn } from "@/lib/utils";
 
 const repository = "https://github.com/linzheng99/exercise-art-catalog";
+export const siteWidth = "mx-auto w-[calc(100%-30px)] max-w-[1280px] tablet:w-[calc(100%-52px)] wide:w-[calc(100%-96px)]";
 const navLink = "relative flex items-center text-muted-foreground hover:text-highlight aria-[current=page]:font-[750] aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-action";
 const homeButton = "rounded-full px-2.5 text-[13px] tablet:min-h-[45px] tablet:px-4 tablet:text-sm";
+const headerTextButton = "inline-flex min-h-9 shrink-0 items-center rounded-lg px-1.5 text-[13px] font-semibold whitespace-nowrap hover:text-highlight max-[360px]:px-1 max-[360px]:text-xs tablet:px-2 tablet:text-sm";
 
 export function SiteHeader({ page, dark, onToggleTheme }: { page: SitePage; dark: boolean; onToggleTheme: () => void }) {
   const home = page === "home";
@@ -18,9 +20,9 @@ export function SiteHeader({ page, dark, onToggleTheme }: { page: SitePage; dark
     <>
       <a className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-5 focus:bg-surface focus:p-3" href="#main">跳到主要内容</a>
       <header className="border-b border-border">
-        <div className={cn("site-shell grid items-center tablet:min-h-[74px] tablet:grid-cols-[1fr_auto_1fr]", home
+        <div className={cn(siteWidth, "grid items-center tablet:min-h-[74px] tablet:grid-cols-[1fr_auto_1fr]", home
           ? "grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-2.5 tablet:py-0"
-          : "min-h-[60px] grid-cols-[minmax(0,1fr)_auto_auto] gap-2 tablet:gap-5")}>
+          : "grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 py-2 tablet:gap-x-5 tablet:py-0")}>
           <a data-route className={cn("inline-flex items-center font-[850] tracking-[-0.055em] whitespace-nowrap", home
             ? "col-span-full row-start-1 min-h-8 justify-self-center text-[clamp(22px,2.1vw,28px)] leading-none text-highlight tablet:col-span-1 tablet:col-start-2"
             : "justify-self-start text-[19px] tablet:text-[22px]")}
@@ -29,14 +31,16 @@ export function SiteHeader({ page, dark, onToggleTheme }: { page: SitePage; dark
           </a>
           <nav className={cn("flex whitespace-nowrap tablet:text-sm", home
             ? "col-start-1 row-start-2 items-center gap-[clamp(13px,2.2vw,30px)] text-[13px] font-[650] tablet:row-start-1"
-            : "items-stretch gap-2.5 self-stretch text-[13px] tablet:gap-[clamp(18px,3vw,38px)]")} aria-label="主导航">
+            : "col-span-full row-start-2 items-stretch gap-4 self-stretch pb-1 text-[13px] tablet:col-span-1 tablet:col-start-2 tablet:row-start-1 tablet:gap-[clamp(18px,3vw,38px)] tablet:pb-0")} aria-label="主导航">
             <a data-route className={navLink} href={pageURL("muscles").href} aria-current={page === "muscles" ? "page" : undefined}>训练分类</a>
             <a data-route className={navLink} href={pageURL("catalog").href} aria-current={page === "catalog" ? "page" : undefined}>动作图鉴</a>
           </nav>
-          <div className={cn("flex items-center justify-self-end gap-3.5", home && "col-start-2 row-start-2 tablet:col-start-3 tablet:row-start-1")}>
-            <Button type="button" variant="ghost" size="icon-sm" className="size-9 rounded-lg hover:text-highlight" aria-label={themeAction} title={themeAction} onClick={onToggleTheme}>
+          <div className={cn("col-start-2 flex items-center gap-0.5 justify-self-end tablet:col-start-3 tablet:row-start-1 tablet:gap-2", home ? "row-start-2" : "row-start-1")}>
+            <Button type="button" variant="ghost" size="icon-sm" className="size-9 rounded-lg hover:text-highlight max-[360px]:size-8"
+              aria-label={themeAction} title={themeAction} onClick={onToggleTheme}>
               <ThemeIcon aria-hidden="true" />
             </Button>
+            <DataIntegration className={cn(headerTextButton, "[&>svg]:hidden")} />
           </div>
         </div>
       </header>
@@ -52,12 +56,12 @@ export function Home() {
           id="home-title">运动动作<span className="block text-highlight">插画图鉴</span></h1>
         <p className="mt-[13px] max-w-[26em] text-[clamp(15px,1.35vw,17px)] leading-[1.8] text-muted-foreground tablet:mt-[19px]">从今天的第一个动作开始，一点一点变强。</p>
         <nav className="mt-[17px] tablet:mt-[25px]" aria-label="首页入口">
-          <Button asChild variant="action" size="catalog" className={homeButton}>
+          <Button asChild variant="action" size="catalog" className={cn(homeButton, "dark:bg-home-action dark:text-white dark:hover:bg-home-action-hover")}>
             <a data-route href={pageURL("muscles").href}>浏览训练分类 <ArrowRight aria-hidden="true" /></a>
           </Button>
         </nav>
       </div>
-      <figure className="hero-glow relative isolate w-full max-w-[530px] justify-self-center tablet:max-w-none">
+      <figure className="relative isolate w-full max-w-[530px] justify-self-center before:pointer-events-none before:absolute before:inset-x-0 before:-inset-y-[8%] before:-z-1 before:bg-hero-glow tablet:max-w-none">
         <img className="h-auto w-full" src={siteURL("illustrations/kettlebell-hero.webp").href} width={1360} height={907}
           alt="复古运动海报风格的壶铃训练插画" fetchPriority="high" />
       </figure>
@@ -76,7 +80,7 @@ const sourceLinks = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-surface">
-      <div className={cn("site-shell grid grid-cols-2 gap-x-4 gap-y-6 py-7 text-sm tablet:gap-x-6 tablet:py-9 wide:grid-cols-[1fr_1fr_1fr_1.15fr] wide:gap-x-0 wide:[&>*+*]:border-l wide:[&>*+*]:border-border wide:[&>*+*]:pl-7")}>
+      <div className={cn(siteWidth, "grid grid-cols-2 gap-x-4 gap-y-6 py-7 text-sm tablet:gap-x-6 tablet:py-9 wide:grid-cols-[1fr_1fr_1fr_1.15fr] wide:gap-x-0 wide:[&>*+*]:border-l wide:[&>*+*]:border-border wide:[&>*+*]:pl-7")}>
         <nav aria-labelledby="footer-browse">
           <h2 className={footerHeading} id="footer-browse">浏览目录</h2>
           <ul className="space-y-0.5">

@@ -1,6 +1,8 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+
+@source "./";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -24,7 +26,7 @@
   --color-visual: var(--visual);
   --color-highlight: var(--accent);
   --color-action: var(--action);
-  --color-action-foreground: var(--action-ink);
+  --color-action-foreground: var(--ink);
   --color-selection: var(--selected-surface);
   --color-selection-foreground: var(--selected-text);
   --color-selection-border: var(--selected-line);
@@ -34,6 +36,9 @@
 @theme {
   --breakpoint-wide: 1051px;
   --breakpoint-tablet: 721px;
+  --background-image-hero-glow: radial-gradient(ellipse at 53% 54%, rgb(231 119 84 / 26%), rgb(177 78 91 / 12%) 37%, transparent 71%);
+  --color-home-action: #b23e2b;
+  --color-home-action-hover: color-mix(in srgb, var(--color-home-action), #000 7%);
 }
 
 @layer base {
@@ -47,8 +52,7 @@
     --muted: #625a56;
     --accent: #b94125;
     --ink: #fff;
-    --action: #b23e2b;
-    --action-ink: var(--ink);
+    --action: var(--color-home-action);
     --visual: #eae5df;
     --selected-surface: #fae5da;
     --selected-text: #842c18;
@@ -93,32 +97,5 @@
     *, *::before, *::after {
       @apply transition-none!;
     }
-  }
-}
-
-@utility site-shell {
-  @apply mx-auto w-[calc(100%-30px)] max-w-[1280px] tablet:w-[calc(100%-52px)] wide:w-[calc(100%-96px)];
-}
-
-@utility inline-link {
-  @apply inline-flex items-center gap-[7px] text-sm font-bold text-highlight hover:underline;
-}
-
-@utility catalog-heading {
-  @apply text-[clamp(2.1rem,4.4vw,4rem)] leading-[1.15] font-black tracking-[-0.06em];
-}
-
-@utility catalog-padding {
-  @apply pt-[25px] pb-[39px] tablet:pt-11 tablet:pb-[65px];
-}
-
-@utility catalog-message {
-  @apply grid justify-items-center gap-3 px-5 py-[54px] text-center text-muted-foreground;
-}
-
-@utility hero-glow {
-  &::before {
-    @apply pointer-events-none absolute inset-x-0 -inset-y-[8%] -z-1 content-[''];
-    background: radial-gradient(ellipse at 53% 54%, rgb(231 119 84 / 26%), rgb(177 78 91 / 12%) 37%, transparent 71%);
   }
 }

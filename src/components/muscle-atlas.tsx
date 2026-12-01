@@ -50,7 +50,7 @@ export function TrainingCategories({ catalog }: { catalog: CatalogState }) {
         <ul className="grid grid-cols-2 gap-2 tablet:gap-3" aria-label="训练类型">
           {trainingTypes.map(({ id, name }) => (
             <li key={id}>
-              <a data-route className="grid h-full min-w-0 overflow-hidden rounded-tile border border-border bg-surface transition-colors hover:border-highlight"
+              <a data-route className="grid h-full min-w-0 overflow-hidden rounded-tile border border-border bg-surface transition-colors hover:border-highlight tablet:grid-cols-[minmax(0,1.38fr)_minmax(0,1fr)]"
                 href={catalogURL({ trainingType: id }).href}>
                 <span className="grid grid-cols-[minmax(0,1fr)_auto] content-center items-start gap-x-1 gap-y-0.5 p-2.5 tablet:gap-y-1 tablet:p-5">
                   <span className="flex flex-wrap items-baseline gap-x-2 text-sm font-bold tablet:text-lg">
@@ -59,6 +59,10 @@ export function TrainingCategories({ catalog }: { catalog: CatalogState }) {
                   </span>
                   <ArrowUpRight size={17} className="mt-0.5 shrink-0 text-highlight" aria-hidden="true" />
                   <span className="col-span-full text-xs text-muted-foreground tablet:text-sm">{trainingExamples[id]}</span>
+                </span>
+                <span className="order-first grid place-items-center border-b border-border bg-visual tablet:order-none tablet:border-b-0 tablet:border-l">
+                  <img src={siteURL(`illustrations/training-${id}.webp`).href} alt="" width={480} height={320}
+                    className="h-24 w-full max-w-56 object-contain p-2 tablet:h-36 tablet:p-3" decoding="async" />
                 </span>
               </a>
             </li>

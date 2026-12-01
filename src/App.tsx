@@ -2,10 +2,11 @@ import { useEffect } from "react";
 import { Catalog } from "@/components/catalog";
 import { ExerciseDetails } from "@/components/exercise-details";
 import { TrainingCategories } from "@/components/muscle-atlas";
-import { Home, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { Home, SiteFooter, SiteHeader, siteWidth } from "@/components/site-chrome";
 import { useCatalog } from "@/hooks/use-catalog";
 import { useSiteNavigation } from "@/hooks/use-site-navigation";
 import { useTheme } from "@/hooks/use-theme";
+import { cn } from "@/lib/utils";
 
 export function App() {
   const { route, closeExercise, restoreExerciseFocus } = useSiteNavigation();
@@ -21,9 +22,9 @@ export function App() {
   useEffect(() => { document.title = `${title} · Exercise Art Catalog`; }, [title]);
 
   return (
-    <div className="group/site flex min-h-dvh flex-col bg-background text-foreground dark:data-[page=home]:[--action:#b23e2b] dark:data-[page=home]:[--action-ink:#fff]" data-page={route.page}>
+    <div className="flex min-h-dvh flex-col bg-background text-foreground" data-page={route.page}>
       <SiteHeader page={route.page} dark={dark} onToggleTheme={toggleTheme} />
-      <main className="site-shell flex-1" id="main" tabIndex={-1}>
+      <main className={cn(siteWidth, "flex-1")} id="main" tabIndex={-1}>
         {route.page === "home" && <Home />}
         {route.page === "muscles" && <TrainingCategories catalog={catalog} />}
         {route.page === "catalog" && <Catalog catalog={catalog} browse={route} onRetry={retry} />}

@@ -39,3 +39,19 @@ swift scripts/render-artwork.swift sheet.png /tmp/exercise-preview 3 2 5
 ```
 
 站点构建会从 `sources/artwork/previews/` 的原始 GIF 生成适合网页加载的动图。压缩结果缓存在 `.generated/animation-cache/`，发布文件的体积与画布尺寸可从 `manifest.json` 的 `animation_formats` 查询。压缩 GIF 延用原有文件名，WebP 体积更小时也会发布。
+
+## 训练分类入口插画
+
+拉伸和有氧封面采用首页的复古彩色运动海报风，由内置 ImageGen 分别绘制，发布为 480 × 320 的透明静态 WebP。
+
+### 拉伸
+
+[training-stretching.webp](../public/illustrations/training-stretching.webp)
+
+> Use case: stylized-concept. New transparent landscape 3:2 website training-category cutout illustration of a single athletic woman doing a seated single-leg hamstring stretch, extended leg directed to the right, other leg folded, both hands reaching to the shin with a gentle forward hinge. Match the Exercise Art home hero art direction: vintage colorful 2D fitness screen-print poster, warm apricot-orange skin shaded in angular blocks, vivid cobalt athletic top with a pale trim, acid chartreuse shorts, pale ivory trainers, deep plum high ponytail, very abstract face with a simple short closed eyelid, a warm coral cheek circle and subtle smile. Confident graphic contours, very subtle printed grain. Show the whole recognisable posed figure including both shoes and head, centered, roomy margins, with strongest shapes readable in a 150-pixel-high card. Put it on genuine transparent alpha throughout the entire background. One cutout only, with no poster background, scenery, ground plane, glow, color blobs, text, logos, frame or watermark.
+
+### 有氧
+
+[training-cardio.webp](../public/illustrations/training-cardio.webp)
+
+> Use case: stylized-concept. New transparent landscape 3:2 website training-category cutout illustration of a single athletic woman jogging toward the right, caught in a compact diagonal running stride, elbows bent and opposite arm and leg leading, flowing hair and full arms and both shoes in frame. Match the Exercise Art home hero art direction: vintage colorful 2D fitness screen-print poster, warm apricot-orange skin shaded in angular blocks, vivid cobalt athletic top with pale trim, acid chartreuse shorts, pale ivory trainers, deep plum high ponytail trailing behind, very abstract face with one short dark eyelid, a warm coral cheek circle and subtle smile. Confident graphic contours, very subtle printed grain. Center the full figure with roomy margins, keep the silhouette legible in a 150-pixel-high card. Put it on genuine transparent alpha throughout the entire background. One cutout only, without a poster background, scenery, ground plane, glow, color blobs, text, logos, frame or watermark.

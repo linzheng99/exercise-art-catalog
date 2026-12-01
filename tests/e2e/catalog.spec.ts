@@ -90,6 +90,9 @@ test("the muscle atlas separates stretching, cardio and muscle browsing", async 
   const cardioCard = training.getByRole("link", { name: /^有氧/ });
   await expect(stretchingCard).toContainText(`${stretching} 个动作`);
   await expect(cardioCard).toContainText(`${cardio} 个动作`);
+  for (const card of [stretchingCard, cardioCard]) {
+    await expect(card.locator("img")).toHaveJSProperty("naturalWidth", 480);
+  }
   await expect(page.getByRole("region", { name: "按主要肌群浏览" })).toContainText(`${exercises.length - stretching - cardio} 个动作`);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
@@ -283,7 +286,10 @@ test("data integration copies the lite address and downloads either catalog", as
 
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("./muscles/");
-  const trigger = page.getByRole("contentinfo").getByRole("button", { name: "数据接入" });
+  const header = page.getByRole("banner");
+  const trigger = header.getByRole("button", { name: "数据接入" });
+  const theme = header.getByRole("button", { name: /^切换到/ });
+  expect((await trigger.boundingBox())?.y).toBe((await theme.boundingBox())?.y);
   await trigger.click();
   const guide = page.getByRole("dialog", { name: "数据接入" });
   await expect(guide.getByLabel("数据接入代码")).toContainText("new URL(entry.detail, indexURL)");
@@ -305,6 +311,8 @@ test("data integration copies the lite address and downloads either catalog", as
   await page.keyboard.press("Escape");
   await expect(guide).toHaveCount(0);
   await expect(trigger).toBeFocused();
+  await page.getByRole("contentinfo").getByRole("button", { name: "数据接入" }).click();
+  await expect(guide).toBeVisible();
 });
 
 test("catalog requests only the lite index and the opened detail, then reuses the detail", async ({ page }) => {

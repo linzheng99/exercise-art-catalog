@@ -94,7 +94,7 @@ function mountExercisePreview(container, item, manifestURL) {
 
 ## 本地运行
 
-使用 Node.js 22.14 或更高版本。前端使用 React、TypeScript、Vite、Tailwind CSS v4 和 shadcn/ui。布局及交互状态使用组件内的 Tailwind 工具类，公共主题和断点集中在 `src/index.css`。
+使用 Node.js 22.14 或更高版本。前端使用 React、TypeScript、Vite、Tailwind CSS v4 和 shadcn/ui。Vite 的 Tailwind 插件从 `src/` 生成工具类。页面布局、响应式和交互状态写在 React 组件中，主题、断点和全局基础样式集中在 `src/index.css`。
 
 ```sh
 npm ci
