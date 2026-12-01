@@ -10,6 +10,14 @@ interface AnimationFile {
   height: number;
 }
 
+export interface ExerciseTrainingVolume {
+  kind: "reps" | "hold" | "rounds";
+  sets: [number, number];
+  amount: [number, number];
+  per_side?: boolean;
+  source: ExerciseSource;
+}
+
 export interface Exercise {
   id: string;
   name: string;
@@ -22,6 +30,7 @@ export interface Exercise {
   equipment: string;
   movement_type: string;
   difficulty?: ExerciseDifficulty;
+  training_volume?: ExerciseTrainingVolume;
   artwork: string | null;
   animation: string | null;
   animation_formats?: { gif: AnimationFile; webp?: AnimationFile };

@@ -15,6 +15,33 @@ const detailSection = "border-t border-border py-[15px] [&>h3]:text-[17px] [&>h3
 const detailList = "mt-[7px] space-y-[5px] ps-[22px] marker:text-highlight";
 const mediaButton = "max-tablet:px-[9px] max-tablet:text-[13px]";
 
+function formatRange([min, max]: [number, number]) {
+  return min === max ? String(min) : `${min}–${max}`;
+}
+
+function TrainingVolume({ item }: { item: Exercise }) {
+  const volume = item.training_volume;
+  const byRounds = volume?.kind === "rounds";
+
+  return (
+    <div>
+      <dt><Repeat2 aria-hidden="true" />训练参考</dt>
+      <dd id="detail-training-volume">
+        {volume ? (
+          <>
+            <span className="block">{formatRange(volume.sets)} {byRounds ? "轮" : "组"}</span>
+            <span className="block">
+              {byRounds ? "每轮" : "每组"} {formatRange(volume.amount)} {volume.kind === "reps" ? "次" : "秒"}{volume.per_side && " / 侧"}
+            </span>
+            <a className="mt-0.5 inline-block text-[12px] font-medium text-highlight underline"
+              href={volume.source.url} rel="noreferrer">{volume.source.title}</a>
+          </>
+        ) : <span className="text-muted-foreground">{item.movement_type === "有氧" ? "按训练时长" : "按训练计划"}</span>}
+      </dd>
+    </div>
+  );
+}
+
 function ExerciseMedia({ item, cover }: { item: Exercise; cover: string }) {
   const [playing, setPlaying] = useState(false);
   const animation = item.animation ? siteURL(item.animation).href : null;
@@ -109,7 +136,7 @@ function ExerciseContent({ item, muscle }: { item: Exercise; muscle: string }) {
           <dl className="grid grid-cols-3 gap-2 [&>div]:grid [&>div]:content-start [&>div]:gap-[5px] [&>div]:rounded-[9px] [&>div]:border [&>div]:border-border [&>div]:bg-surface [&>div]:p-2.5 [&_dd]:text-sm [&_dd]:font-[670] [&_dd]:wrap-anywhere [&_dt]:flex [&_dt]:items-center [&_dt]:gap-[5px] [&_dt]:text-[12px] [&_dt]:text-muted-foreground [&_dt_svg]:size-3.5 [&_dt_svg]:shrink-0 [&_dt_svg]:text-highlight">
             <div><dt><BarChart3 aria-hidden="true" />难度</dt><dd><DifficultyBadge level={item.difficulty} /></dd></div>
             <div><dt><Dumbbell aria-hidden="true" />器械</dt><dd>{item.equipment}</dd></div>
-            <div><dt><Repeat2 aria-hidden="true" />组数与次数</dt><dd>按训练计划</dd></div>
+            <TrainingVolume item={item} />
           </dl>
           <div className="mt-3 mb-[15px] flex items-center gap-[17px] rounded-xl border border-border bg-surface p-3 tablet:mt-4 tablet:mb-5">
             {group && <a data-route className="flex-[0_0_76px] overflow-hidden rounded-[9px] tablet:basis-[96px]" href={catalogURL(group.id).href} aria-label={`浏览${group.name}动作`}>

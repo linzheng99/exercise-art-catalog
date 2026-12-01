@@ -7,7 +7,7 @@
 ## 图鉴内容
 
 - **查找动作**　从肌群图鉴选主要训练部位，进入已筛选的动作列表，再按入门、进阶或高级筛选。也可搜索动作名称、别名和拼音，或筛选器械、细分肌群和来源。结果每页显示 24 个动作。
-- **查看动作**　点击卡片后在动作列表上打开详情弹窗，默认显示中文步骤，点 **English** 可查看英文。原创动作档案还提供常见错误，仅有来源链接的条目可从详情打开原站说明。
+- **查看动作**　点击卡片后在动作列表上打开详情弹窗，查看参考组数和每组次数或时长。步骤默认显示中文，点 **English** 可查看英文。原创动作档案还提供常见错误，仅有来源链接的条目可从详情打开原站说明。
 - **复用插画**　可下载透明 PNG，并从页脚下载目录 JSON。其中的插画与动图路径相对于目录文件解析。
 
 ## 在其他项目按需加载素材
@@ -99,4 +99,5 @@ npm run test:e2e
 - `sources/library/free-exercise-db.json` 保存 876 条公开文字记录和上游文件的 Git 对象摘要。原始字段包括动作名称、器械、肌群、类别、难度和英文步骤。站点构建时转换分类名称，并与项目撰写的中文动作档案合并。清单用可选字段 `difficulty` 保留来源难度，缺少来源分级时显示「未标注」。[Free Exercise DB](https://github.com/yuhonas/free-exercise-db) · [Unlicense](https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE.md)
 - `sources/library/free-exercise-db.zh-CN.json` 保存与上游快照对应的简体中文机器译文。更新英文步骤时同步更新译文和 `blob_sha`。已有中文动作档案优先使用撰写的步骤。构建保留 `manifest.json` 的 `steps` 与 `steps_language`，用可选字段 `steps_translations` 提供另一种语言。
 - `sources/library/references.json` 维护常见动作的中文名称、检索词和已匹配的 MuscleWiki、RepDB 动作页。`sources/library/website-references.json` 收录两站各 4 个额外变式的简短中文介绍与原站链接。[MuscleWiki](https://musclewiki.com/exercises) · [RepDB](https://exercise-dataset.com/)
+- `scripts/training-volume.mjs` 维护逐动作核对的组数和通用训练参考。清单中的可选字段 `training_volume` 包含 `kind`、组数或轮次范围 `sets`、每组次数或秒数范围 `amount`、可选的单侧标记 `per_side` 和来源。两个范围都是 `[最小值, 最大值]`，`reps` 按次、`hold` 和 `rounds` 按秒。常规力量的通用值适用于健康成年人的中等强度训练，持续有氧和缺少合适参考的项目按计划安排。[Workout Show](https://workout.show/) · [美国心脏协会抗阻训练建议](https://professional.heart.org/en/science-news/resistance-exercise-training-in-individuals-with-and-without-cardiovascular-disease-2023-update%5Ctop-things-to-know)
 - 原创插画条目的主要肌群指画面中强调的部位，其他参与肌群列在辅助肌群。第三方动作图、视频和整包数据各自遵循上游许可。[Free Exercise DB 图片说明](https://github.com/wrkout/exercises.json/blob/master/CONTRIBUTING.md#exercise-images) · [MuscleWiki 条款](https://musclewiki.com/terms) · [RepDB 数据许可](https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md)

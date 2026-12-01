@@ -196,6 +196,27 @@ test("detail keeps history, keyboard focus, share URL and GIF download", async (
   await expect(page.getByRole("heading", { name: "全部动作" })).toBeFocused();
 });
 
+test("details show sourced sets, holds and intervals", async ({ page }) => {
+  const examples = [
+    { id: "glute-bridge", sets: "3 组", amount: "每组 12–15 次", source: "Workout Show" },
+    { id: "forearm-plank", sets: "3 组", amount: "每组 20–60 秒", source: "Workout Show" },
+    { id: "fedb-mountain-climbers", sets: "3 轮", amount: "每轮 30 秒", source: "Workout Show" },
+    { id: "dumbbell-curl", sets: "1–3 组", amount: "每组 8–12 次", source: "通用力量参考" },
+    { id: "fedb-kneeling-hip-flexor", sets: "3–5 组", amount: "每组 10–30 秒 / 侧", source: "通用拉伸参考" },
+  ];
+
+  for (const { id, sets, amount, source } of examples) {
+    await page.goto(`./catalog/?exercise=${id}`);
+    const volume = page.getByRole("dialog").locator("#detail-training-volume");
+    await expect(volume.getByText(sets, { exact: true })).toBeVisible();
+    await expect(volume.getByText(amount, { exact: true })).toBeVisible();
+    await expect(volume.getByRole("link", { name: source })).toHaveAttribute("href", /^https:\/\//);
+  }
+
+  await page.goto("./catalog/?exercise=fedb-bicycling");
+  await expect(page.getByRole("dialog").locator("#detail-training-volume")).toHaveText("按训练时长");
+});
+
 test("recover from a failed catalog request", async ({ page }) => {
   await page.route("**/manifest.json", (route) => route.abort());
   await page.goto("./catalog/");

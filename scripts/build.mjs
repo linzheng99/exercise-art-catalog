@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mergeReferenceLibrary } from './library.mjs';
 import { prepareAnimation } from './animation-assets.mjs';
+import { withTrainingVolume } from './training-volume.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const records = join(project, 'sources', 'exercises');
@@ -64,7 +65,7 @@ async function readExercise(filename) {
 const exercises = await Promise.all(names.map(readExercise));
 exercises.sort((first, second) => Number(Boolean(second.animation)) - Number(Boolean(first.animation)));
 const catalog = await mergeReferenceLibrary(exercises);
-catalog.exercises = catalog.exercises.map(withArtwork);
+catalog.exercises = catalog.exercises.map((item) => withTrainingVolume(withArtwork(item)));
 
 const animationFiles = [];
 const animatedExercises = catalog.exercises.filter(({ animation }) => animation);
