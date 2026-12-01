@@ -8,7 +8,7 @@ interface NavigationEntry {
   opensExercise?: boolean;
 }
 
-const currentRoute = (): SiteRoute => routeForURL(new URL(location.href)) ?? { page: "home", muscle: "", exercise: "" };
+const currentRoute = (): SiteRoute => routeForURL(new URL(location.href)) ?? { page: "home", muscle: "", trainingType: "", exercise: "" };
 
 function focusCatalogAction(action?: string) {
   const card = action && document.querySelector<HTMLElement>(`.exercise-card[data-id="${CSS.escape(action)}"]`);
@@ -22,7 +22,7 @@ export function useSiteNavigation() {
   useEffect(() => {
     const initial = currentRoute();
     if (initial.page === "catalog") {
-      const canonical = catalogURL(initial.muscle, initial.exercise);
+      const canonical = catalogURL(initial);
       if (location.pathname !== canonical.pathname || location.hash === "#catalog") {
         history.replaceState(history.state, "", canonical);
       }
@@ -39,7 +39,7 @@ export function useSiteNavigation() {
       event.preventDefault();
       const current = currentRoute();
       const opensExercise = current.page === "catalog" && !current.exercise
-        && next.page === "catalog" && Boolean(next.exercise) && current.muscle === next.muscle;
+        && next.page === "catalog" && Boolean(next.exercise) && current.muscle === next.muscle && current.trainingType === next.trainingType;
       if (url.href !== location.href) {
         history.replaceState({ ...history.state, scroll: window.scrollY, action: link.dataset.id }, "", location.href);
         history.pushState({ opensExercise }, "", url);
@@ -80,8 +80,9 @@ export function useSiteNavigation() {
       history.back();
       return;
     }
-    history.replaceState(history.state, "", catalogURL(route.muscle));
-    setRoute({ ...route, exercise: "" });
+    const listing = { ...route, exercise: "" };
+    history.replaceState(history.state, "", catalogURL(listing));
+    setRoute(listing);
   }
 
   function restoreExerciseFocus(event: Event) {

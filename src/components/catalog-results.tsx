@@ -2,8 +2,9 @@ import { ArrowUpRight, ImageOff } from "lucide-react";
 import { DifficultyBadge } from "@/components/difficulty-badge";
 import type { IndexedExercise } from "@/lib/catalog";
 import { catalogURL, siteURL } from "@/lib/site-navigation";
+import type { CatalogBrowse } from "@/lib/site-navigation";
 
-export function ExerciseGallery({ exercises, muscle }: { exercises: IndexedExercise[]; muscle: string }) {
+export function ExerciseGallery({ exercises, browse }: { exercises: IndexedExercise[]; browse: CatalogBrowse }) {
   if (!exercises.length) return null;
 
   return (
@@ -11,7 +12,7 @@ export function ExerciseGallery({ exercises, muscle }: { exercises: IndexedExerc
       {exercises.map(({ item }) => (
         <li key={item.id}>
           <a data-route className="exercise-card block h-full overflow-hidden rounded-tile border border-border bg-surface transition-[border-color,translate] duration-180 hover:-translate-y-0.5 hover:border-highlight"
-            href={catalogURL(muscle, item.id).href} data-id={item.id} aria-haspopup="dialog">
+            href={catalogURL({ ...browse, exercise: item.id }).href} data-id={item.id} aria-haspopup="dialog">
             <span className="relative grid aspect-[1.18] w-full place-items-center bg-visual text-muted-foreground tablet:aspect-[1.56]" aria-hidden="true">
               {item.artwork ? <img className="absolute inset-0 size-full object-contain px-4 py-[9px]" src={siteURL(item.artwork).href} alt="" decoding="async" loading="lazy" /> : <ImageOff size={22} />}
             </span>

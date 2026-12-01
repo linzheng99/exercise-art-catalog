@@ -18,10 +18,11 @@ test("the published subpath supports catalog search, filters and pagination", as
   await expect(home.getByRole("button", { name: "数据接入" })).toHaveCount(0);
   await expect(footer.getByRole("link", { name: "GitHub 仓库" })).toBeVisible();
   const entrances = home.getByRole("navigation", { name: "首页入口" });
-  await entrances.getByRole("link", { name: "浏览肌群图鉴" }).click();
+  await entrances.getByRole("link", { name: "浏览训练分类" }).click();
   await expect(page).toHaveURL(/muscles\/$/);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "肌群图鉴" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "训练分类" })).toBeVisible();
+  await expect(page).toHaveTitle("训练分类 · Exercise Art Catalog");
   await expect(page.getByRole("list", { name: "训练肌群" })).toBeVisible();
   await expect(page.getByRole("list", { name: "动作列表" })).toHaveCount(0);
   await footer.getByRole("link", { name: "动作图鉴", exact: true }).click();
@@ -56,10 +57,10 @@ test("the published subpath supports catalog search, filters and pagination", as
   await expect(count).toHaveText("1 个动作");
   await expect(page.getByRole("link", { name: /自重臀桥/ })).toBeVisible();
 
-  await page.getByRole("link", { name: "按肌群浏览" }).click();
+  await page.getByRole("link", { name: "浏览训练分类" }).click();
   await expect(page).toHaveURL(/muscles\/$/);
   const backMuscles = ["背阔肌", "中背部", "下背部", "斜方肌", "斜方肌中束", "菱形肌"];
-  const backExercises = exercises.filter(({ muscle }) => backMuscles.includes(muscle));
+  const backExercises = exercises.filter(({ muscle, movement_type }) => backMuscles.includes(muscle) && !["有氧", "拉伸"].includes(movement_type));
   const backCard = page.getByRole("list", { name: "训练肌群" }).getByRole("link", { name: /^背部/ });
   await expect(backCard).toContainText(`${backExercises.length} 个动作`);
   await backCard.click();
@@ -74,6 +75,51 @@ test("the published subpath supports catalog search, filters and pagination", as
   for (const card of visibleCards) await expect(card.getByText("入门", { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "背部动作" })).toBeVisible();
+});
+
+test("the muscle atlas separates stretching, cardio and muscle browsing", async ({ page, context, request }) => {
+  const response = await request.get("./manifest-lite.json");
+  const { exercises }: { exercises: ExerciseListEntry[] } = await response.json();
+  const stretching = exercises.filter(({ movement_type }) => movement_type === "拉伸").length;
+  const cardio = exercises.filter(({ movement_type }) => movement_type === "有氧").length;
+
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("./muscles/");
+  const training = page.getByRole("list", { name: "训练类型" });
+  const stretchingCard = training.getByRole("link", { name: /^拉伸/ });
+  const cardioCard = training.getByRole("link", { name: /^有氧/ });
+  await expect(stretchingCard).toContainText(`${stretching} 个动作`);
+  await expect(cardioCard).toContainText(`${cardio} 个动作`);
+  await expect(page.getByRole("region", { name: "按主要肌群浏览" })).toContainText(`${exercises.length - stretching - cardio} 个动作`);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await stretchingCard.click();
+  const count = page.locator("#result-count");
+  await expect(page).toHaveURL(/catalog\/\?type=stretching$/);
+  await expect(page.getByRole("heading", { name: "拉伸动作" })).toBeFocused();
+  await expect(count).toHaveText(`${stretching} 个动作`);
+  await page.getByRole("searchbox").fill("不匹配的动作");
+  await expect(count).toHaveText("0 个动作");
+  await page.getByRole("link", { name: "返回训练分类" }).click();
+  await cardioCard.click();
+  await expect(page).toHaveURL(/catalog\/\?type=cardio$/);
+  await expect(page.getByRole("searchbox")).toHaveValue("");
+  await expect(count).toHaveText(`${cardio} 个动作`);
+
+  const jumpRope = page.getByRole("list", { name: "动作列表" }).locator('[data-id="fedb-rope-jumping"]');
+  await jumpRope.click();
+  const detail = page.getByRole("dialog");
+  await expect(page).toHaveURL(/catalog\/\?type=cardio&exercise=fedb-rope-jumping$/);
+  await detail.getByRole("button", { name: "复制动作链接" }).click();
+  await expect(detail.getByText("已复制动作链接")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
+  await page.keyboard.press("Escape");
+  await expect(jumpRope).toBeFocused();
+
+  await page.goto("./exercise/?type=cardio&exercise=fedb-rope-jumping");
+  await detail.getByRole("button", { name: "关闭详情" }).click();
+  await expect(page).toHaveURL(/catalog\/\?type=cardio$/);
+  await expect(count).toHaveText(`${cardio} 个动作`);
 });
 
 test("keeps the theme across pages and gives catalog cards equal dimensions", async ({ page }) => {
@@ -98,7 +144,7 @@ test("keeps the theme across pages and gives catalog cards equal dimensions", as
   await expect(root).toHaveCSS("color-scheme", "dark");
   await page.getByRole("button", { name: "切换到浅色模式" }).press("Space");
   await expect(root).toHaveCSS("color-scheme", "light");
-  await page.getByRole("link", { name: "浏览肌群图鉴" }).click();
+  await page.getByRole("link", { name: "浏览训练分类" }).click();
   await expect(page).toHaveURL(/muscles\/$/);
   await expect(root).toHaveCSS("color-scheme", "light");
   await page.getByRole("link", { name: "查看全部动作" }).click();

@@ -5,9 +5,11 @@ import { MuscleIllustration } from "@/components/muscle-atlas";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useExerciseDetail } from "@/hooks/use-exercise-detail";
+import { trainingTypeFor } from "@/lib/catalog";
 import type { Exercise, ExerciseListEntry } from "@/lib/catalog";
 import { muscleGroupFor } from "@/lib/muscle-groups";
 import { catalogURL, siteURL } from "@/lib/site-navigation";
+import type { CatalogBrowse } from "@/lib/site-navigation";
 import { cn } from "@/lib/utils";
 
 const detailTop = "flex min-h-[53px] items-center justify-between gap-3 border-b border-border px-3 py-[5px] tablet:min-h-[57px] tablet:px-[22px] tablet:py-[7px]";
@@ -85,21 +87,22 @@ function CloseDetails() {
   );
 }
 
-function ExerciseContent({ item, muscle, steps, stepsLanguage }: {
+function ExerciseContent({ item, browse, steps, stepsLanguage }: {
   item: Exercise;
-  muscle: string;
+  browse: CatalogBrowse;
   steps: string[];
   stepsLanguage: string;
 }) {
   const [notice, setNotice] = useState("");
   const group = muscleGroupFor(item.muscle);
+  const type = trainingTypeFor(item.movement_type);
   const secondary = item.secondary_muscles ?? [];
   const sources = item.sources ?? [item.source];
   const introduction = item.description || steps[0]?.split(/(?<=[。！？])|(?<=[.!?])\s/u, 1)[0];
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(catalogURL(muscle, item.id).href);
+      await navigator.clipboard.writeText(catalogURL({ ...browse, exercise: item.id }).href);
       setNotice("已复制动作链接");
     } catch {
       setNotice("复制失败，请从浏览器地址栏复制链接。");
@@ -130,7 +133,7 @@ function ExerciseContent({ item, muscle, steps, stepsLanguage }: {
         </dl>
         <div className="mt-3 mb-[15px] flex items-center gap-[17px] rounded-xl border border-border bg-surface p-3 tablet:mt-4 tablet:mb-5">
           {group && <a data-route className="flex-[0_0_76px] overflow-hidden rounded-[9px] tablet:basis-[96px]"
-            href={catalogURL(group.id).href} aria-label={`浏览${group.name}动作`}>
+            href={catalogURL({ muscle: group.id, trainingType: type?.id }).href} aria-label={`浏览${group.name}${type?.name ?? ""}动作`}>
             <MuscleIllustration className="h-auto w-full" group={group} lazy={false} />
           </a>}
           <dl className="space-y-1.5 [&_dd]:font-bold [&_dt]:text-[12px] [&_dt]:text-muted-foreground">
@@ -165,9 +168,9 @@ function ExerciseContent({ item, muscle, steps, stepsLanguage }: {
   );
 }
 
-export function ExerciseDetails({ entry, muscle, onClose, onCloseAutoFocus }: {
+export function ExerciseDetails({ entry, browse, onClose, onCloseAutoFocus }: {
   entry: ExerciseListEntry | undefined;
-  muscle: string;
+  browse: CatalogBrowse;
   onClose: () => void;
   onCloseAutoFocus: (event: Event) => void;
 }) {
@@ -194,7 +197,7 @@ export function ExerciseDetails({ entry, muscle, onClose, onCloseAutoFocus }: {
             </div>
           )}
         </div>
-        {item ? <ExerciseContent item={item} muscle={muscle} steps={stepsByLanguage[stepsLanguage] ?? []} stepsLanguage={stepsLanguage} /> : (
+        {item ? <ExerciseContent item={item} browse={browse} steps={stepsByLanguage[stepsLanguage] ?? []} stepsLanguage={stepsLanguage} /> : (
           <div className="grid justify-items-center gap-3 px-5 py-[54px] text-center">
             <DialogTitle className={detailTitle} lang={entry?.name_language ?? "zh-CN"}>{entry?.name ?? "没有找到这个动作"}</DialogTitle>
             {entry ? (

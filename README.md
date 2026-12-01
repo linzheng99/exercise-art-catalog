@@ -6,7 +6,7 @@
 
 ## 图鉴内容
 
-- **查找动作**　从肌群图鉴选主要训练部位，进入已筛选的动作列表，再按入门、进阶或高级筛选。也可搜索动作名称、别名和拼音，或筛选器械、细分肌群和来源。结果每页显示 24 个动作。
+- **查找动作**　「训练分类」提供按主要肌群、拉伸和有氧三个入口。肌群卡片统计对应主要肌群的其他训练动作。三个入口都可以再按难度、器械或细分肌群筛选，每页显示 24 个动作。打开「全部动作」可搜索整个目录。
 - **查看动作**　点击卡片后在动作列表上打开详情弹窗，查看参考组数和每组次数或时长。步骤默认显示中文，点 **English** 可查看英文。原创动作档案还提供常见错误，仅有来源链接的条目可从详情打开原站说明。
 - **复用插画**　可下载透明 PNG，并从页脚的「数据接入」复制轻量目录地址、查看代码示例或下载 JSON。
 
@@ -101,7 +101,7 @@ npm ci
 npm run dev
 ```
 
-打开 [本地预览](http://127.0.0.1:4173)。`npm run build` 合并 Markdown 与本地资料快照，再由 Vite 把首页、肌群图鉴 `muscles/`、动作列表 `catalog/` 和素材输出到 `dist/`。用 `npm run preview` 预览构建产物。分享 `catalog/?exercise=glute-bridge` 可打开动作弹窗，旧版 `?exercise=glute-bridge` 和 `exercise/?exercise=glute-bridge` 链接也可用。
+打开 [本地预览](http://127.0.0.1:4173)。`npm run build` 合并 Markdown 与本地资料快照，再由 Vite 把首页、训练分类 `muscles/`、动作列表 `catalog/` 和素材输出到 `dist/`。用 `npm run preview` 预览构建产物。分享 `catalog/?exercise=glute-bridge` 可打开动作弹窗，旧版 `?exercise=glute-bridge` 和 `exercise/?exercise=glute-bridge` 链接也可用。
 
 ```sh
 npm run check

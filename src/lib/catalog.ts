@@ -55,6 +55,16 @@ export type CatalogScope = (typeof scopes)[number];
 export const difficultyLabels = { beginner: "入门", intermediate: "进阶", expert: "高级" } as const;
 export type ExerciseDifficulty = keyof typeof difficultyLabels;
 
+export const trainingTypes = [
+  { id: "stretching", name: "拉伸" },
+  { id: "cardio", name: "有氧" },
+] as const;
+export type TrainingType = (typeof trainingTypes)[number]["id"];
+
+export function trainingTypeFor(movementType: string) {
+  return trainingTypes.find(({ name }) => name === movementType);
+}
+
 export interface CatalogFilters {
   query: string;
   muscle: string;

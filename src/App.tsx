@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Catalog } from "@/components/catalog";
 import { ExerciseDetails } from "@/components/exercise-details";
-import { MuscleAtlas } from "@/components/muscle-atlas";
+import { TrainingCategories } from "@/components/muscle-atlas";
 import { Home, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { useCatalog } from "@/hooks/use-catalog";
 import { useSiteNavigation } from "@/hooks/use-site-navigation";
@@ -15,7 +15,8 @@ export function App() {
   const selected = route.exercise && catalog.status === "ready"
     ? catalog.exercises.find(({ id }) => id === route.exercise)
     : undefined;
-  const title = route.page === "home" ? "运动动作图鉴" : route.page === "muscles" ? "肌群图鉴" : selected?.name ?? "动作图鉴";
+  const titles = { home: "运动动作图鉴", muscles: "训练分类", catalog: selected?.name ?? "动作图鉴" };
+  const title = titles[route.page];
 
   useEffect(() => { document.title = `${title} · Exercise Art Catalog`; }, [title]);
 
@@ -24,11 +25,11 @@ export function App() {
       <SiteHeader page={route.page} dark={dark} onToggleTheme={toggleTheme} />
       <main className="site-shell flex-1" id="main" tabIndex={-1}>
         {route.page === "home" && <Home />}
-        {route.page === "muscles" && <MuscleAtlas catalog={catalog} />}
-        {route.page === "catalog" && <Catalog catalog={catalog} selectedMuscle={route.muscle} onRetry={retry} />}
+        {route.page === "muscles" && <TrainingCategories catalog={catalog} />}
+        {route.page === "catalog" && <Catalog catalog={catalog} browse={route} onRetry={retry} />}
       </main>
       <SiteFooter />
-      {openExercise && <ExerciseDetails key={route.exercise} entry={selected} muscle={route.muscle}
+      {openExercise && <ExerciseDetails key={route.exercise} entry={selected} browse={route}
         onClose={closeExercise} onCloseAutoFocus={restoreExerciseFocus} />}
     </div>
   );

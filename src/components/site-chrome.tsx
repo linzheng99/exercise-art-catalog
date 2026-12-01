@@ -30,7 +30,7 @@ export function SiteHeader({ page, dark, onToggleTheme }: { page: SitePage; dark
           <nav className={cn("flex whitespace-nowrap tablet:text-sm", home
             ? "col-start-1 row-start-2 items-center gap-[clamp(13px,2.2vw,30px)] text-[13px] font-[650] tablet:row-start-1"
             : "items-stretch gap-2.5 self-stretch text-[13px] tablet:gap-[clamp(18px,3vw,38px)]")} aria-label="主导航">
-            <a data-route className={navLink} href={pageURL("muscles").href} aria-current={page === "muscles" ? "page" : undefined}>肌群图鉴</a>
+            <a data-route className={navLink} href={pageURL("muscles").href} aria-current={page === "muscles" ? "page" : undefined}>训练分类</a>
             <a data-route className={navLink} href={pageURL("catalog").href} aria-current={page === "catalog" ? "page" : undefined}>动作图鉴</a>
           </nav>
           <div className={cn("flex items-center justify-self-end gap-3.5", home && "col-start-2 row-start-2 tablet:col-start-3 tablet:row-start-1")}>
@@ -53,7 +53,7 @@ export function Home() {
         <p className="mt-[13px] max-w-[26em] text-[clamp(15px,1.35vw,17px)] leading-[1.8] text-muted-foreground tablet:mt-[19px]">从今天的第一个动作开始，一点一点变强。</p>
         <nav className="mt-[17px] tablet:mt-[25px]" aria-label="首页入口">
           <Button asChild variant="action" size="catalog" className={homeButton}>
-            <a data-route href={pageURL("muscles").href}>浏览肌群图鉴 <ArrowRight aria-hidden="true" /></a>
+            <a data-route href={pageURL("muscles").href}>浏览训练分类 <ArrowRight aria-hidden="true" /></a>
           </Button>
         </nav>
       </div>
@@ -81,7 +81,7 @@ export function SiteFooter() {
           <h2 className={footerHeading} id="footer-browse">浏览目录</h2>
           <ul className="space-y-0.5">
             <li><a data-route className={footerLink} href={pageURL("home").href}>首页</a></li>
-            <li><a data-route className={footerLink} href={pageURL("muscles").href}>肌群图鉴</a></li>
+            <li><a data-route className={footerLink} href={pageURL("muscles").href}>训练分类</a></li>
             <li><a data-route className={footerLink} href={pageURL("catalog").href}>动作图鉴</a></li>
             <li><DataIntegration className={footerLink} /></li>
           </ul>
@@ -105,7 +105,7 @@ export function SiteFooter() {
         </section>
         <div>
           <p className="text-[clamp(18px,2.5vw,24px)] leading-tight font-[850] tracking-[-0.055em]" lang="en">Exercise Art</p>
-          <p className="mt-2 text-muted-foreground">运动动作、训练肌群与插画。</p>
+          <p className="mt-2 text-muted-foreground">运动动作、训练分类与插画。</p>
         </div>
       </div>
     </footer>
