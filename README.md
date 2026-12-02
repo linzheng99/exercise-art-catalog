@@ -98,6 +98,14 @@ function mountExercisePreview(container, item, manifestURL) {
 
 每个图鉴动作与运动项目都提供基于成人标准 MET 的热量估算。点击页眉「热量公式」可查看总消耗与活动消耗的公式。完整记录用 `energy_profiles` 记录可选强度，用 `energy_estimation_basis` 区分匹配的 MET 参考与同类活动估算。[公式、所需输入与文献](docs/ENERGY.md)
 
+## 训练参考
+
+动作详情展示参考组数、次数、保持时长或有氧训练时长。能匹配公开计划的条目优先采用对应动作的数据。例如自重臀桥为 3 组，每组 12–15 次，悬垂翻举为 5 组，每组 3 次，划船机入门为 1–4 轮，每轮 3–5 分钟。[Workout Show 动作参考](https://workout.show/info/hip-bridge) · [Catalyst Athletics 举重计划](https://www.catalystathletics.com/olympic-weightlifting-training-program/73/Back-to-Basics/) · [Concept2 入门训练](https://www.concept2.com/blog/getting-started-try-these-workouts)
+
+适用的常规力量动作、静态拉伸和爆发跳跃采用各自的通用指南。其余条目按训练计划安排。[美国心脏协会抗阻训练建议](https://professional.heart.org/en/science-news/resistance-exercise-training-in-individuals-with-and-without-cardiovascular-disease-2023-update%5Ctop-things-to-know) · [美国心脏协会静态拉伸指南](https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/flexibility-exercise-stretching/) · [NSCA 爆发跳跃指南](https://www.nsca.com/education/articles/kinetic-select/plyometric-exercises/)
+
+构建脚本 `scripts/training-volume.mjs` 维护匹配规则。清单中的可选字段 `training_volume` 包含 `kind`、组数或轮次 `sets`、每组用量 `amount`、可选的单侧标记 `per_side` 及出处 `source`。`sets` 和 `amount` 采用 `[最小值, 最大值]` 格式。`reps` 按次，`hold` 和 `rounds` 按秒。`continuous: true` 表示单次有氧训练时长，`rest_seconds` 表示组间或轮间恢复时间。
+
 ## 本地运行
 
 使用 Node.js 22.14 或更高版本。前端使用 React、TypeScript、Vite、Tailwind CSS v4 和 shadcn/ui。Vite 的 Tailwind 插件从 `src/` 生成工具类。页面布局、响应式和交互状态写在 React 组件中，主题、断点和全局基础样式集中在 `src/index.css`。
@@ -139,5 +147,4 @@ npm run test:e2e
 - `sources/library/free-exercise-db.zh-CN.json` 保存与上游快照对应的简体中文机器译文。更新英文步骤时同步更新译文和 `blob_sha`。已有中文动作档案优先使用撰写的步骤。构建保留 `manifest.json` 的 `steps` 与 `steps_language`，用可选字段 `steps_translations` 提供另一种语言。
 - `sources/library/references.json` 维护常见动作的中文名称、检索词和已匹配的 MuscleWiki、RepDB 动作页。`sources/library/website-references.json` 收录两站各 4 个额外变式的简短中文介绍与原站链接。[MuscleWiki](https://musclewiki.com/exercises) · [RepDB](https://exercise-dataset.com/)
 - `sources/library/free-exercise-db.names.zh-CN.json` 按上游动作标识补充其余动作的简体中文主名称。图鉴、详情与清单优先显示中文，`english_name` 保留英文原名并支持检索。
-- `scripts/training-volume.mjs` 维护逐动作核对的组数和通用训练参考。清单中的可选字段 `training_volume` 包含 `kind`、组数或轮次范围 `sets`、每组次数或秒数范围 `amount`、可选的单侧标记 `per_side` 和来源。两个范围都是 `[最小值, 最大值]`，`reps` 按次、`hold` 和 `rounds` 按秒。常规力量的通用值适用于健康成年人的中等强度训练，持续有氧和缺少合适参考的项目按计划安排。[Workout Show](https://workout.show/) · [美国心脏协会抗阻训练建议](https://professional.heart.org/en/science-news/resistance-exercise-training-in-individuals-with-and-without-cardiovascular-disease-2023-update%5Ctop-things-to-know)
 - 原创插画条目的主要肌群指画面中强调的部位，其他参与肌群列在辅助肌群。第三方动作图、视频和整包数据各自遵循上游许可。[Free Exercise DB 图片说明](https://github.com/wrkout/exercises.json/blob/master/CONTRIBUTING.md#exercise-images) · [MuscleWiki 条款](https://musclewiki.com/terms) · [RepDB 数据许可](https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md)

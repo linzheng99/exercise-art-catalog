@@ -17,6 +17,8 @@ export interface ExerciseTrainingVolume {
   sets: [number, number];
   amount: [number, number];
   per_side?: boolean;
+  continuous?: boolean;
+  rest_seconds?: number;
   source: ExerciseSource;
 }
 

@@ -23,6 +23,11 @@ function formatRange([min, max]: [number, number]) {
   return min === max ? String(min) : `${min}–${max}`;
 }
 
+function formatDuration(min: number, max = min) {
+  if (min % 60 === 0 && max % 60 === 0) return `${formatRange([min / 60, max / 60])} 分钟`;
+  return `${formatRange([min, max])} 秒`;
+}
+
 function TrainingVolume({ item }: { item: Exercise }) {
   const volume = item.training_volume;
   const byRounds = volume?.kind === "rounds";
@@ -33,13 +38,14 @@ function TrainingVolume({ item }: { item: Exercise }) {
       <dd id="detail-training-volume">
         {volume ? (
           <>
-            <span className="block">{formatRange(volume.sets)} {byRounds ? "轮" : "组"}</span>
+            {!volume.continuous && <span className="block">{formatRange(volume.sets)} {byRounds ? "轮" : "组"}</span>}
             <span className="block">
-              {byRounds ? "每轮" : "每组"} {formatRange(volume.amount)} {volume.kind === "reps" ? "次" : "秒"}{volume.per_side && " / 侧"}
+              {volume.continuous ? "单次时长" : byRounds ? "每轮" : "每组"}{" "}
+              {volume.kind === "reps" ? `${formatRange(volume.amount)} 次` : formatDuration(...volume.amount)}
+              {volume.per_side && " / 侧"}
             </span>
-            {volume.source.title !== "通用力量参考" && (
-              <a className="mt-0.5 inline-block text-[12px] font-medium text-highlight underline"
-                href={volume.source.url} rel="noreferrer">{volume.source.title}</a>
+            {volume.rest_seconds !== undefined && (
+              <span className="block text-muted-foreground">{byRounds ? "轮间恢复" : "组间休息"} {formatDuration(volume.rest_seconds)}</span>
             )}
           </>
         ) : <span className="text-muted-foreground">{item.movement_type === "有氧" ? "按训练时长" : "按训练计划"}</span>}

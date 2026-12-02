@@ -265,29 +265,45 @@ test("detail keeps history, keyboard focus, share URL and GIF download", async (
   await expect(page.getByRole("heading", { name: "全部动作" })).toBeFocused();
 });
 
-test("details show sourced sets, holds and intervals", async ({ page }) => {
+test("details show training targets without source links", async ({ page, request }) => {
   const examples = [
-    { id: "glute-bridge", sets: "3 组", amount: "每组 12–15 次", source: "Workout Show" },
-    { id: "forearm-plank", sets: "3 组", amount: "每组 20–60 秒", source: "Workout Show" },
-    { id: "fedb-mountain-climbers", sets: "3 轮", amount: "每轮 30 秒", source: "Workout Show" },
-    { id: "dumbbell-curl", sets: "1–3 组", amount: "每组 8–12 次", source: null },
-    { id: "fedb-kneeling-hip-flexor", sets: "3–5 组", amount: "每组 10–30 秒 / 侧", source: "通用拉伸参考" },
+    { id: "glute-bridge", sets: "3 组", amount: "每组 12–15 次" },
+    { id: "forearm-plank", sets: "3 组", amount: "每组 20–60 秒" },
+    { id: "fedb-side-bridge", sets: "3 组", amount: "每组 15–45 秒 / 侧" },
+    { id: "dumbbell-curl", sets: "1–3 组", amount: "每组 8–12 次" },
+    { id: "fedb-kneeling-hip-flexor", sets: "3–5 组", amount: "每组 10–30 秒 / 侧" },
+    { id: "fedb-childs-pose", sets: "3–5 组", amount: "每组 10–30 秒" },
+    { id: "fedb-front-box-jump", sets: "3 组", amount: "每组 2–5 次" },
+    { id: "fedb-hang-clean", sets: "5 组", amount: "每组 3 次" },
+    { id: "fedb-rope-jumping", sets: "3 轮", amount: "每轮 20–30 秒" },
+    { id: "fedb-rowing-stationary", sets: "1–4 轮", amount: "每轮 3–5 分钟" },
   ];
 
-  for (const { id, sets, amount, source } of examples) {
+  const volume = page.getByRole("dialog").locator("#detail-training-volume");
+  for (const { id, sets, amount } of examples) {
     await page.goto(`./catalog/?exercise=${id}`);
-    const volume = page.getByRole("dialog").locator("#detail-training-volume");
     await expect(volume.getByText(sets, { exact: true })).toBeVisible();
     await expect(volume.getByText(amount, { exact: true })).toBeVisible();
-    if (source) await expect(volume.getByRole("link", { name: source })).toHaveAttribute("href", /^https:\/\//);
-    else {
-      await expect(volume.getByRole("link")).toHaveCount(0);
-      await expect(volume.getByText("通用力量参考")).toHaveCount(0);
-    }
+    await expect(volume.getByRole("link")).toHaveCount(0);
   }
 
   await page.goto("./catalog/?exercise=fedb-bicycling");
-  await expect(page.getByRole("dialog").locator("#detail-training-volume")).toHaveText("按训练时长");
+  await expect(volume).toHaveText("单次时长 20–30 分钟");
+
+  await page.goto("./catalog/?exercise=fedb-jogging-treadmill");
+  await expect(volume.getByText("8 轮", { exact: true })).toBeVisible();
+  await expect(volume.getByText("每轮 1 分钟", { exact: true })).toBeVisible();
+  await expect(volume.getByText("轮间恢复 90 秒", { exact: true })).toBeVisible();
+
+  const response = await request.get("./exercise-details/fedb-bicycling.json");
+  const { exercise } = await response.json();
+  expect(exercise.training_volume).toMatchObject({
+    kind: "rounds",
+    sets: [1, 1],
+    amount: [1200, 1800],
+    continuous: true,
+    source: { title: "Cycling UK · 骑行入门", url: "https://www.cyclinguk.org/article/getting-fit-through-cycling" },
+  });
 });
 
 test("recover from a failed catalog request", async ({ page }) => {
