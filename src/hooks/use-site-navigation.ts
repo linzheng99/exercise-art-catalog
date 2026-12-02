@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { catalogURL, routeForURL } from "@/lib/site-navigation";
+import { catalogURL, planURL, routeForURL } from "@/lib/site-navigation";
 import type { SiteRoute } from "@/lib/site-navigation";
+import type { PlanSelection } from "@/lib/training-plan-selection";
 
 interface NavigationEntry {
   scroll?: number;
@@ -10,9 +11,10 @@ interface NavigationEntry {
 
 const currentRoute = (): SiteRoute => routeForURL(new URL(location.href)) ?? { page: "home", muscle: "", trainingType: "", exercise: "" };
 
-function focusCatalogAction(action?: string) {
-  const card = action && document.querySelector<HTMLElement>(`.exercise-card[data-id="${CSS.escape(action)}"]`);
-  (card || document.getElementById("catalog-results") || document.getElementById("main"))?.focus({ preventScroll: true });
+function focusExerciseAction(page: SiteRoute["page"], action?: string) {
+  const trigger = action && document.querySelector<HTMLElement>(`a[data-route][data-id="${CSS.escape(action)}"]`);
+  const heading = page === "catalog" ? "catalog-results" : "training-plans-title";
+  (trigger || document.getElementById(heading) || document.getElementById("main"))?.focus({ preventScroll: true });
 }
 
 export function useSiteNavigation() {
@@ -38,8 +40,10 @@ export function useSiteNavigation() {
 
       event.preventDefault();
       const current = currentRoute();
-      const opensExercise = current.page === "catalog" && !current.exercise
-        && next.page === "catalog" && Boolean(next.exercise) && current.muscle === next.muscle && current.trainingType === next.trainingType;
+      const sameCatalog = current.page === "catalog" && next.page === "catalog"
+        && current.muscle === next.muscle && current.trainingType === next.trainingType;
+      const samePlanner = current.page === "plans" && next.page === "plans";
+      const opensExercise = (sameCatalog || samePlanner) && !current.exercise && Boolean(next.exercise);
       if (url.href !== location.href) {
         history.replaceState({ ...history.state, scroll: window.scrollY, action: link.dataset.id }, "", location.href);
         history.pushState({ opensExercise }, "", url);
@@ -69,7 +73,7 @@ export function useSiteNavigation() {
     const target = nextFocus.current;
     if (!target) return;
     nextFocus.current = undefined;
-    if (route.page === "catalog") focusCatalogAction(target.action);
+    if (route.page === "catalog" || route.page === "plans") focusExerciseAction(route.page, target.action);
     else document.getElementById("main")?.focus({ preventScroll: true });
     window.scrollTo(0, target.scroll ?? 0);
   }, [route]);
@@ -81,15 +85,22 @@ export function useSiteNavigation() {
       return;
     }
     const listing = { ...route, exercise: "" };
-    history.replaceState(history.state, "", catalogURL(listing));
+    history.replaceState(history.state, "", route.page === "plans" ? planURL(route.plan) : catalogURL(listing));
     setRoute(listing);
   }
 
   function restoreExerciseFocus(event: Event) {
     event.preventDefault();
     const current = currentRoute();
-    if (current.page === "catalog" && !current.exercise) focusCatalogAction(history.state?.action);
+    if ((current.page === "catalog" || current.page === "plans") && !current.exercise) {
+      focusExerciseAction(current.page, history.state?.action);
+    }
   }
 
-  return { route, closeExercise, restoreExerciseFocus };
+  function selectPlan(plan: PlanSelection) {
+    history.replaceState(history.state, "", planURL(plan));
+    setRoute((current) => ({ ...current, plan }));
+  }
+
+  return { route, closeExercise, restoreExerciseFocus, selectPlan };
 }

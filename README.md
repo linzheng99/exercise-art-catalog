@@ -8,6 +8,7 @@
 
 - **查找动作**　「训练分类」提供按主要肌群、拉伸和有氧三个入口。肌群卡片统计对应主要肌群的其他训练动作。三个入口都可以再按难度、器械或细分肌群筛选，每页显示 24 个动作。打开「全部动作」可搜索整个目录。
 - **浏览运动项目**　从「训练分类」直接进入水上、户外、球类、冰雪及身心舞蹈分类，点击具体项目查看热量。运动项目和图鉴动作共用体重和活动时长。
+- **安排一周训练**　从页眉进入「训练计划」。选择目标、水平和训练分化，查看当天动作、训练量和恢复安排。
 - **查看动作**　点击卡片后在动作列表上打开详情弹窗，查看参考组数和每组次数或时长。步骤默认显示中文，点 **English** 可查看英文。原创动作档案还提供常见错误，仅有来源链接的条目可从详情打开原站说明。
 - **复用插画**　可下载透明 PNG，并从页脚的「数据接入」复制轻量目录地址、查看代码示例或下载 JSON。
 
@@ -105,6 +106,12 @@ function mountExercisePreview(container, item, manifestURL) {
 适用的常规力量动作、静态拉伸和爆发跳跃采用各自的通用指南。其余条目按训练计划安排。[美国心脏协会抗阻训练建议](https://professional.heart.org/en/science-news/resistance-exercise-training-in-individuals-with-and-without-cardiovascular-disease-2023-update%5Ctop-things-to-know) · [美国心脏协会静态拉伸指南](https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/flexibility-exercise-stretching/) · [NSCA 爆发跳跃指南](https://www.nsca.com/education/articles/kinetic-select/plyometric-exercises/)
 
 构建脚本 `scripts/training-volume.mjs` 维护匹配规则。清单中的可选字段 `training_volume` 包含 `kind`、组数或轮次 `sets`、每组用量 `amount`、可选的单侧标记 `per_side` 及出处 `source`。`sets` 和 `amount` 采用 `[最小值, 最大值]` 格式。`reps` 按次，`hold` 和 `rounds` 按秒。`continuous: true` 表示单次有氧训练时长，`rest_seconds` 表示组间或轮间恢复时间。
+
+## 一周训练计划
+
+`plans/` 提供三日全身与三至六分化。目标包括增肌、减脂、塑形、家庭和力量训练，并配有入门、进阶、高手三个水平。切换目标、水平、分化和当天日期后，网址会记录选择。日程根据已有图鉴动作编排，组数、次数和组间休息属于该日计划的建议量。
+
+这些是面向一般健康成年人的可调整示例。训练分化按时间和恢复能力选择。在训练量相近时，分化与全身训练可以获得相近的力量和肌肉增长。减脂模板将有氧和力量训练组合，课表中的有氧时长可作为起点。进阶路线提供复盘节点和升级条件。[ACSM 抗阻训练立场声明](https://pubmed.ncbi.nlm.nih.gov/41843416/) · [分化与全身训练的荟萃分析](https://pubmed.ncbi.nlm.nih.gov/38595233/) · [成人体力活动指南](https://health.gov/paguidelines/second-edition/pdf/Physical_Activity_Guidelines_2nd_edition.pdf#page=63)
 
 ## 本地运行
 

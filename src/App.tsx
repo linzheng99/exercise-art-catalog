@@ -4,20 +4,21 @@ import { Catalog } from "@/components/catalog";
 import { ExerciseDetails } from "@/components/exercise-details";
 import { TrainingCategories } from "@/components/muscle-atlas";
 import { Home, SiteFooter, SiteHeader, siteWidth } from "@/components/site-chrome";
+import { TrainingPlanPage } from "@/components/training-plan-page";
 import { useCatalog } from "@/hooks/use-catalog";
 import { useSiteNavigation } from "@/hooks/use-site-navigation";
 import { useTheme } from "@/hooks/use-theme";
 import { cn } from "@/lib/utils";
 
 export function App() {
-  const { route, closeExercise, restoreExerciseFocus } = useSiteNavigation();
+  const { route, closeExercise, restoreExerciseFocus, selectPlan } = useSiteNavigation();
   const { dark, toggleTheme } = useTheme();
-  const { catalog, retry } = useCatalog(route.page === "muscles" || route.page === "catalog");
-  const openExercise = route.page === "catalog" && Boolean(route.exercise) && catalog.status === "ready";
+  const { catalog, retry } = useCatalog(route.page === "muscles" || route.page === "catalog" || route.page === "plans");
+  const openExercise = (route.page === "catalog" || route.page === "plans") && Boolean(route.exercise) && catalog.status === "ready";
   const selected = route.exercise && catalog.status === "ready"
     ? catalog.exercises.find(({ id }) => id === route.exercise)
     : undefined;
-  const titles = { home: "运动动作图鉴", muscles: "训练分类", catalog: selected?.name ?? "动作图鉴", activities: "运动项目" };
+  const titles = { home: "运动动作图鉴", muscles: "训练分类", catalog: selected?.name ?? "动作图鉴", activities: "运动项目", plans: "训练计划" };
   const title = titles[route.page];
 
   useEffect(() => { document.title = `${title} · Exercise Art Catalog`; }, [title]);
@@ -30,6 +31,7 @@ export function App() {
         {route.page === "muscles" && <TrainingCategories catalog={catalog} />}
         {route.page === "catalog" && <Catalog catalog={catalog} browse={route} onRetry={retry} />}
         {route.page === "activities" && <Activities category={route.activityCategory} />}
+        {route.page === "plans" && route.plan && <TrainingPlanPage selection={route.plan} catalog={catalog} onSelect={selectPlan} onRetry={retry} />}
       </main>
       <SiteFooter />
       {openExercise && <ExerciseDetails key={route.exercise} entry={selected} browse={route}

@@ -25,18 +25,19 @@ export function SiteHeader({ page, dark, onToggleTheme }: { page: SitePage; dark
           ? "grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-2.5 tablet:py-0"
           : "grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 py-2 tablet:gap-x-5 tablet:py-0")}>
           <a data-route className={cn("inline-flex items-center font-[850] tracking-[-0.055em] whitespace-nowrap", home
-            ? "col-span-full row-start-1 min-h-8 justify-self-center text-[clamp(22px,2.1vw,28px)] leading-none text-highlight tablet:col-span-1 tablet:col-start-2"
+            ? "col-span-full row-start-1 min-h-8 justify-self-center text-[clamp(22px,2.1vw,28px)] leading-none text-highlight max-[429px]:col-span-1 max-[429px]:justify-self-start tablet:col-span-1 tablet:col-start-2"
             : "justify-self-start text-[19px] tablet:text-[22px]")}
             href={pageURL("home").href} aria-label="Exercise Art 首页">
             <span lang="en">Exercise Art</span>
           </a>
           <nav className={cn("flex whitespace-nowrap tablet:text-sm", home
-            ? "col-start-1 row-start-2 items-center gap-[clamp(13px,2.2vw,30px)] text-[13px] font-[650] tablet:row-start-1"
+            ? "col-start-1 row-start-2 items-center gap-[clamp(13px,2.2vw,30px)] text-[13px] font-[650] max-[429px]:col-span-full max-[429px]:min-h-8 tablet:row-start-1"
             : "col-span-full row-start-2 items-stretch gap-4 self-stretch pb-1 text-[13px] tablet:col-span-1 tablet:col-start-2 tablet:row-start-1 tablet:gap-[clamp(18px,3vw,38px)] tablet:pb-0")} aria-label="主导航">
             <a data-route className={navLink} href={pageURL("muscles").href} aria-current={page === "muscles" ? "page" : undefined}>训练分类</a>
             <a data-route className={navLink} href={pageURL("catalog").href} aria-current={page === "catalog" ? "page" : undefined}>动作图鉴</a>
+            <a data-route className={navLink} href={pageURL("plans").href} aria-current={page === "plans" ? "page" : undefined}>训练计划</a>
           </nav>
-          <div className={cn("col-start-2 flex items-center gap-0.5 justify-self-end tablet:col-start-3 tablet:row-start-1 tablet:gap-2", home ? "row-start-2" : "row-start-1")}>
+          <div className={cn("col-start-2 flex items-center gap-0.5 justify-self-end tablet:col-start-3 tablet:row-start-1 tablet:gap-2", home ? "row-start-2 max-[429px]:row-start-1" : "row-start-1")}>
             <Button type="button" variant="ghost" size="icon-sm" className="size-9 rounded-lg hover:text-highlight max-[360px]:size-8"
               aria-label={themeAction} title={themeAction} onClick={onToggleTheme}>
               <ThemeIcon aria-hidden="true" />
@@ -89,6 +90,7 @@ export function SiteFooter() {
             <li><a data-route className={footerLink} href={pageURL("home").href}>首页</a></li>
             <li><a data-route className={footerLink} href={pageURL("muscles").href}>训练分类</a></li>
             <li><a data-route className={footerLink} href={pageURL("catalog").href}>动作图鉴</a></li>
+            <li><a data-route className={footerLink} href={pageURL("plans").href}>训练计划</a></li>
             <li><DataIntegration className={footerLink} /></li>
           </ul>
         </nav>

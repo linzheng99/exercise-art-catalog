@@ -2,8 +2,10 @@ import { activityCategories } from "./activities";
 import type { ActivityCategory } from "./activities";
 import { trainingTypes } from "./catalog";
 import type { TrainingType } from "./catalog";
+import { parsePlanSelection } from "./training-plan-selection";
+import type { PlanSelection } from "./training-plan-selection";
 
-const paths = { home: "", muscles: "muscles/", catalog: "catalog/", activities: "activities/" } as const;
+const paths = { home: "", muscles: "muscles/", catalog: "catalog/", activities: "activities/", plans: "plans/" } as const;
 export type SitePage = keyof typeof paths;
 
 export interface CatalogBrowse {
@@ -15,6 +17,7 @@ export interface SiteRoute extends CatalogBrowse {
   page: SitePage;
   exercise: string;
   activityCategory?: ActivityCategory;
+  plan?: PlanSelection;
 }
 
 const defaultBrowse: CatalogBrowse = { muscle: "", trainingType: "" };
@@ -35,6 +38,18 @@ export function pageURL(page: SitePage) {
 export function activitiesURL(category?: ActivityCategory) {
   const url = pageURL("activities");
   if (category) url.searchParams.set("category", category);
+  return url;
+}
+
+export function planURL(plan?: PlanSelection, exercise?: string) {
+  const url = pageURL("plans");
+  if (plan) {
+    url.searchParams.set("goal", plan.goal);
+    url.searchParams.set("level", plan.level);
+    url.searchParams.set("split", plan.split);
+    if (plan.day !== undefined) url.searchParams.set("day", String(plan.day + 1));
+  }
+  if (exercise) url.searchParams.set("exercise", exercise);
   return url;
 }
 
@@ -66,6 +81,10 @@ export function routeForURL(url: URL): SiteRoute | undefined {
     const category = url.searchParams.get("category");
     const activityCategory = activityCategories.find(({ id }) => id === category)?.id;
     return { page: "activities", ...defaultBrowse, exercise: "", activityCategory };
+  }
+
+  if (matches(pageURL("plans").pathname)) {
+    return { page: "plans", ...defaultBrowse, exercise, plan: parsePlanSelection(url.searchParams) };
   }
 
   const page = (Object.keys(paths) as SitePage[]).find((key) => matches(pageURL(key).pathname));
