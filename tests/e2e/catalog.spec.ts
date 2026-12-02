@@ -131,6 +131,7 @@ test("the muscle atlas separates stretching, cardio and muscle browsing", async 
 });
 
 test("keeps the theme across pages and gives catalog cards equal dimensions", async ({ page }) => {
+  const longEquipment = "可调节训练凳与多功能双滑轮配重训练器";
   await page.route("**/manifest-lite.json", async (route) => {
     const response = await route.fetch();
     const manifest: { schema_version: number; exercises: ExerciseListEntry[] } = await response.json();
@@ -139,6 +140,7 @@ test("keeps the theme across pages and gives catalog cards equal dimensions", as
       ...exercises[4],
       name: "使用可调节训练凳进行的坐姿单臂交替哑铃肩部推举动作",
       english_name: "Alternating Single-Arm Seated Dumbbell Shoulder Press with Adjustable Bench",
+      equipment: longEquipment,
       artwork: null,
     };
     await route.fulfill({ response, json: { ...manifest, exercises } });
@@ -162,7 +164,8 @@ test("keeps the theme across pages and gives catalog cards equal dimensions", as
   await expect(page.getByRole("button", { name: "切换到深色模式" })).toBeVisible();
   await expect(root).toHaveCSS("color-scheme", "light");
 
-  const cards = page.getByRole("list", { name: "动作列表" }).getByRole("link");
+  const gallery = page.getByRole("list", { name: "动作列表" });
+  const cards = gallery.getByRole("link");
   await expect(cards).toHaveCount(12);
   const sizes = await cards.evaluateAll((elements) => elements.map((card) => {
     const { width, height } = card.getBoundingClientRect();
@@ -173,6 +176,19 @@ test("keeps the theme across pages and gives catalog cards equal dimensions", as
     expect(Math.abs(width - first.width)).toBeLessThan(1);
     expect(Math.abs(height - first.height)).toBeLessThan(1);
   }
+  const equipment = cards.first().getByTitle("哑铃", { exact: true });
+  const insets = await equipment.evaluate((label) => {
+    const card = label.closest("a")!.getBoundingClientRect();
+    const text = document.createRange();
+    text.selectNodeContents(label);
+    const bounds = text.getBoundingClientRect();
+    return [card.right - bounds.right, card.bottom - bounds.bottom];
+  });
+  for (const inset of insets) {
+    expect(inset).toBeGreaterThan(0);
+    expect(inset).toBeLessThan(20);
+  }
+  expect(await gallery.getByTitle(longEquipment).evaluate((label) => label.scrollWidth > label.clientWidth)).toBe(true);
 
   await page.getByRole("button", { name: "切换到深色模式" }).click();
   await page.emulateMedia({ colorScheme: "light" });

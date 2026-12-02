@@ -27,7 +27,7 @@ export function ExerciseGallery({ exercises, browse }: { exercises: IndexedExerc
               <div className="grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-[7px] gap-y-1 text-[11px] text-muted-foreground tablet:grid-cols-[max-content_repeat(2,minmax(0,1fr))] tablet:text-[12px]">
                 <DifficultyBadge level={item.difficulty} />
                 <span className="truncate" title={item.muscle}>{item.muscle}</span>
-                <span className="truncate max-tablet:col-span-full" title={item.equipment}>{item.equipment}</span>
+                <span className="max-w-full justify-self-end truncate max-tablet:col-span-full" title={item.equipment}>{item.equipment}</span>
               </div>
             </div>
           </a>
