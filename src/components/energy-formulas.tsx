@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { betweenSetRestMet, heavyResistanceLoadRatio } from "@/lib/energy";
 
 const formulas = [
   { label: "总消耗（kcal）", expression: "MET × 体重（kg）× 活动分钟 ÷ 60" },
@@ -10,6 +11,7 @@ const formulas = [
 function EnergyFormulas() {
   return (
     <div className="space-y-2 leading-relaxed text-muted-foreground">
+      <h3 className="font-semibold text-foreground">按实际动作时长</h3>
       <dl className="grid gap-2">
         {formulas.map(({ label, expression }) => (
           <div className="rounded-lg border border-border px-3 py-2" key={label}>
@@ -19,6 +21,16 @@ function EnergyFormulas() {
         ))}
       </dl>
       <p>MET 取决于运动项目与实际强度。活动消耗扣除同一时段约 1 MET 的静息消耗，最低为 0。</p>
+      <h3 className="pt-2 font-semibold text-foreground">力量训练按组估算</h3>
+      <ul className="list-disc space-y-1 ps-5">
+        <li>动作分钟 = 组数 × 每组次数 × 每次动作秒数 ÷ 60。计时动作使用每组动作秒数。</li>
+        <li>休息分钟 = (组数 − 1) × 组间休息秒数 ÷ 60。</li>
+        <li className="text-highlight">总消耗 ≈ 体重（kg）× (动作 MET × 动作分钟 + {betweenSetRestMet} × 休息分钟) ÷ 60。</li>
+      </ul>
+      <p>活动消耗从总消耗扣除动作与休息时段的静息消耗。组间休息以安静站立近似。通用 MET 可能低估短组的无氧消耗，最后一组结束后的恢复也独立于这段计时。</p>
+      <h3 className="pt-2 font-semibold text-foreground">按相对负重选择强度</h3>
+      <p>相对负重 = 本次负重 ÷ 同动作单次最大重量。有两档抗阻 MET 的动作，达到 {heavyResistanceLoadRatio * 100}% 时用高强度档，其余使用常规档。缺少相对负重时显示两档的估算范围。</p>
+      <p>这个分档是站点估算规则。每组实际用力程度也会影响消耗，可手动选择强度。</p>
     </div>
   );
 }
@@ -41,9 +53,12 @@ export function EnergyFormulaDialog({ className }: { className: string }) {
             使用 19–59 岁成人的标准 MET。选择项目和强度后，输入体重及实际活动时长。
           </DialogDescription>
           <EnergyFormulas />
-          <a className="inline-block text-xs font-medium text-highlight underline" href="https://pacompendium.com/adult-compendium/" rel="noreferrer">
-            参考来源 · 2024 成人体力活动汇编
-          </a>
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-highlight underline">
+            <a href="https://pacompendium.com/adult-compendium/" rel="noreferrer">2024 成人体力活动汇编</a>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/" rel="noreferrer">ACSM 抗阻训练立场声明</a>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11393209/" rel="noreferrer">抗阻训练能耗研究综述</a>
+            <a href="https://pubmed.ncbi.nlm.nih.gov/20703175/" rel="noreferrer">单组史密斯机卧推研究</a>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

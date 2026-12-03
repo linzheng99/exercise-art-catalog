@@ -6,7 +6,8 @@ const bodyweight = [
   profile('02056', 3, '常规自重训练'),
   profile('02057', 6.5, '高强度自重训练'),
 ];
-const squatOrDeadlift = [profile('02052', 5, '负重深蹲或硬拉训练')];
+const vigorousResistance = profile('02050', 6, '高强度抗阻训练');
+const squatOrDeadlift = [profile('02052', 5, '负重深蹲或硬拉训练'), vigorousResistance];
 const mildStretch = [profile('02101', 2.3, '轻度拉伸')];
 
 // 先匹配能识别到动作或器械的参考条件。其余动作按同类活动估算。
@@ -49,7 +50,7 @@ const exerciseProfiles = new Map([
 
 const strengthTraining = [
   profile('02054', 3.5, '常规抗阻训练 · 不同阻力'),
-  profile('02050', 6, '高强度抗阻训练'),
+  vigorousResistance,
 ];
 const mobility = [
   ...mildStretch,

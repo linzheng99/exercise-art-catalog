@@ -97,7 +97,7 @@ function mountExercisePreview(container, item, manifestURL) {
 
 ## 热量估算
 
-每个图鉴动作与运动项目都提供基于成人标准 MET 的热量估算。点击页眉「热量公式」可查看总消耗与活动消耗的公式。完整记录用 `energy_profiles` 记录可选强度，用 `energy_estimation_basis` 区分匹配的 MET 参考与同类活动估算。[公式、所需输入与文献](docs/ENERGY.md)
+每个图鉴动作与运动项目都提供基于成人标准 MET 的热量估算。力量训练可按组数、次数、动作节奏和组间休息估算，也可输入实际动作时长。点击页眉「热量公式」可查看总消耗与活动消耗的公式。完整记录用 `energy_profiles` 记录可选强度，用 `energy_estimation_basis` 区分匹配的 MET 参考与同类活动估算。[公式、所需输入与文献](docs/ENERGY.md)
 
 ## 训练参考
 

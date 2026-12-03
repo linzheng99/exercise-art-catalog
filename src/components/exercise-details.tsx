@@ -18,6 +18,7 @@ const detailTitle = "text-[clamp(1.75rem,3.3vw,3rem)] leading-[1.14] font-[850] 
 const detailSection = "border-t border-border py-[15px] [&>h3]:text-[17px] [&>h3]:font-[750]";
 const detailList = "mt-[7px] space-y-[5px] ps-[22px] marker:text-highlight";
 const mediaButton = "max-tablet:px-[9px] max-tablet:text-[13px]";
+const flatBenchPressIDs = new Set(["fedb-barbell-bench-press-medium-grip", "fedb-smith-machine-bench-press"]);
 
 function formatRange([min, max]: [number, number]) {
   return min === max ? String(min) : `${min}–${max}`;
@@ -163,7 +164,14 @@ function ExerciseContent({ item, browse, steps, stepsLanguage }: {
           </section>
         )}
         {item.energy_profiles?.length ? (
-          <div className="my-4"><EnergyEstimate profiles={item.energy_profiles} basis={item.energy_estimation_basis} /></div>
+          <div className="my-4">
+            <EnergyEstimate key={item.id} profiles={item.energy_profiles} basis={item.energy_estimation_basis}
+              showBenchPressStudy={flatBenchPressIDs.has(item.id)}
+              resistance={!type ? {
+                timedSets: item.movement_type === "等长支撑" || item.training_volume?.kind === "hold" || item.training_volume?.kind === "rounds",
+                volume: item.training_volume,
+              } : undefined} />
+          </div>
         ) : null}
         <section className={detailSection}>
           <h3>动作参考</h3>
