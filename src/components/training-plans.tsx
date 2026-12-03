@@ -96,8 +96,8 @@ function WeeklySchedule({ week, selection, catalog, onRetry, onSelectDay }: {
                       {entry ? (
                         <a data-route data-id={id} href={planURL(selection, id).href} aria-haspopup="dialog"
                           className="group grid min-w-0 grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 hover:bg-muted tablet:grid-cols-[3.5rem_minmax(0,1fr)_auto_auto] tablet:gap-4 tablet:px-5">
-                          <span className="grid size-12 place-items-center rounded-lg bg-visual tablet:size-14" aria-hidden="true">
-                            {entry.artwork && <img src={siteURL(entry.artwork).href} alt="" loading="lazy" decoding="async" className="size-full object-contain p-0.5" />}
+                          <span className="relative size-12 overflow-hidden rounded-lg bg-visual tablet:size-14" aria-hidden="true">
+                            {entry.artwork && <img src={siteURL(entry.artwork).href} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-contain p-0.5" />}
                           </span>
                           <span className="grid min-w-0 gap-0.5">
                             <strong className="text-sm leading-snug tablet:text-base">{entry.name}</strong>

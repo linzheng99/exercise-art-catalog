@@ -84,6 +84,32 @@ test("every plan uses catalog exercises and leaves time for recovery", async ({ 
   }
 });
 
+test("fits every exercise thumbnail in an equally sized square", async ({ page }) => {
+  await page.goto("./plans/?goal=fat-loss&level=beginner&split=six");
+  const images = page.getByRole("list", { name: "当天动作" }).locator("img");
+  await expect(images).toHaveCount(4);
+  await images.last().scrollIntoViewIfNeeded();
+  await expect.poll(() => images.evaluateAll((items) =>
+    items.every((item) => (item as HTMLImageElement).naturalWidth > 0),
+  )).toBe(true);
+
+  const thumbnails = await images.evaluateAll((items) => items.map((image) => {
+    const bounds = image.getBoundingClientRect();
+    const frame = image.parentElement!.getBoundingClientRect();
+    return {
+      width: frame.width,
+      height: frame.height,
+      fits: bounds.top >= frame.top && bounds.right <= frame.right &&
+        bounds.bottom <= frame.bottom && bounds.left >= frame.left,
+    };
+  }));
+  const size = thumbnails[0].width;
+  expect(size).toBeGreaterThan(0);
+  for (const thumbnail of thumbnails) {
+    expect(thumbnail).toEqual({ width: size, height: size, fits: true });
+  }
+});
+
 test("loads the planner on a narrow screen and recovers from a failed exercise index", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.emulateMedia({ colorScheme: "dark" });
