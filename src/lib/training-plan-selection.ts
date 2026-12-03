@@ -29,6 +29,7 @@ export interface PlanSelection {
   level: PlanLevel;
   split: PlanSplit;
   day?: number;
+  exerciseLevel?: PlanLevel;
 }
 
 export function parsePlanSelection(params: URLSearchParams): PlanSelection {
@@ -36,5 +37,10 @@ export function parsePlanSelection(params: URLSearchParams): PlanSelection {
   const level = planLevels.find(({ id }) => id === params.get("level")) ?? planLevels[0];
   const split = planSplits.find(({ id }) => id === params.get("split"))?.id ?? level.split;
   const day = params.get("day");
-  return { goal: goal.id, level: level.id, split, day: day && /^[1-7]$/.test(day) ? Number(day) - 1 : undefined };
+  const exerciseLevel = planLevels.find(({ id }) => id === params.get("exerciseLevel"))?.id;
+  return {
+    goal: goal.id, level: level.id, split,
+    day: day && /^[1-7]$/.test(day) ? Number(day) - 1 : undefined,
+    exerciseLevel: exerciseLevel === level.id ? undefined : exerciseLevel,
+  };
 }

@@ -44,6 +44,9 @@ function WeeklySchedule({ week, selection, catalog, onRetry, onSelectDay }: {
   const selectedDay = selection.day ?? 0;
   const day = week[selectedDay];
   const entries = useMemo(() => new Map(catalog.status === "ready" ? catalog.exercises.map((entry) => [entry.id, entry]) : []), [catalog]);
+  const targetMuscles = day.kind === "strength"
+    ? [...new Set(day.exercises.map(({ id }) => entries.get(id)?.muscle).filter((muscle) => muscle && muscle !== "未标注"))]
+    : [];
   const strengthDays = week.filter(({ kind }) => kind === "strength").length;
   const cardioDays = week.filter((entry) => entry.kind !== "rest" && entry.cardioMinutes).length;
   const restDays = week.filter(({ kind }) => kind === "rest").length;
@@ -77,6 +80,14 @@ function WeeklySchedule({ week, selection, catalog, onRetry, onSelectDay }: {
         <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-border px-4 py-3.5 tablet:px-5">
           <h3 id="selected-day-title" className="text-lg font-extrabold tablet:text-xl">{weekdays[selectedDay]} · {day.title}</h3>
           {day.kind === "strength" && <p className="text-sm text-muted-foreground">{day.exercises.length} 个动作</p>}
+          {targetMuscles.length > 0 && (
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 basis-full text-xs">
+              <span className="font-medium text-muted-foreground">主要肌群</span>
+              <ul aria-label="当日主要肌群" className="flex flex-wrap gap-1.5">
+                {targetMuscles.map((muscle) => <li key={muscle} className="rounded-full bg-muted px-2 py-0.5 font-medium">{muscle}</li>)}
+              </ul>
+            </div>
+          )}
         </header>
         {day.kind === "strength" && (
           <>
@@ -101,7 +112,10 @@ function WeeklySchedule({ week, selection, catalog, onRetry, onSelectDay }: {
                           </span>
                           <span className="grid min-w-0 gap-0.5">
                             <strong className="text-sm leading-snug tablet:text-base">{entry.name}</strong>
-                            <span className="text-xs text-muted-foreground">{entry.equipment}</span>
+                            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+                              <span>{entry.equipment}</span>
+                              {entry.muscle && entry.muscle !== "未标注" && <span className="text-highlight">主练 {entry.muscle}</span>}
+                            </span>
                             <span className="text-xs text-muted-foreground tablet:hidden">{sets} 组 × {amount} · 休 {restSeconds} 秒</span>
                           </span>
                           <span className="hidden text-right text-sm font-semibold tablet:block">
@@ -144,21 +158,31 @@ export default function TrainingPlans({ selection, catalog, onSelect, onRetry }:
   const goal = planGoals.find(({ id }) => id === selection.goal)!;
   const split = planSplits.find(({ id }) => id === selection.split)!;
   const week = buildWeek(selection);
+  const exerciseLevel = selection.exerciseLevel ?? selection.level;
 
   return (
     <>
       <section aria-label="设置训练计划" className="mt-4 rounded-tile border border-border bg-surface p-4 tablet:mt-6 tablet:p-5">
         <div className="grid grid-cols-2 gap-3 tablet:grid-cols-3">
           <div className="col-span-2 tablet:col-span-1">
-            <PlanSelect label="训练目标" options={planGoals} value={selection.goal} onChange={(goal) => onSelect({ ...selection, goal })} />
+            <PlanSelect label="训练目标" options={planGoals} value={selection.goal} onChange={(goal) => onSelect({ ...selection, goal, exerciseLevel: undefined })} />
           </div>
-          <PlanSelect label="训练水平" options={planLevels} value={selection.level} onChange={(level) => onSelect({ ...selection, level })} />
-          <PlanSelect label="训练分化" options={planSplits} value={selection.split} onChange={(split) => onSelect({ ...selection, split, day: undefined })} />
+          <PlanSelect label="训练水平" options={planLevels} value={selection.level} onChange={(level) => onSelect({ ...selection, level, exerciseLevel: undefined })} />
+          <PlanSelect label="训练分化" options={planSplits} value={selection.split}
+            onChange={(split) => onSelect({ ...selection, split, day: undefined, exerciseLevel: undefined })} />
         </div>
         <div className="mt-3 space-y-1 text-sm leading-relaxed text-muted-foreground" aria-live="polite">
           <p>{goal.description} {split.description}</p>
+          {selection.exerciseLevel && (
+            <p className="flex flex-wrap items-baseline gap-x-3">
+              <span>沿用{planLevels.find(({ id }) => id === exerciseLevel)?.label}阶段的动作。</span>
+              <a data-route className="font-semibold text-highlight underline" href={planURL({ ...selection, exerciseLevel: undefined }).href}>
+                使用当前水平的动作
+              </a>
+            </p>
+          )}
           {selection.level === "beginner" && ["five", "six"].includes(selection.split) && (
-            <p className="text-selection-foreground">入门建议先从三日全身开始，动作和恢复稳定后再增加训练日。</p>
+            <p className="text-selection-foreground">入门可先选三日全身，从容易恢复的重量和组数开始。</p>
           )}
         </div>
       </section>
@@ -167,10 +191,15 @@ export default function TrainingPlans({ selection, catalog, onSelect, onRetry }:
 
       <section className="mt-9 tablet:mt-12" id="training-progression" aria-labelledby="training-progression-title">
         <h2 id="training-progression-title" className="text-xl font-extrabold tablet:text-2xl">从入门到高手</h2>
-        <p className="mt-1 text-sm text-muted-foreground">把周数当作复盘节点，根据动作质量、训练表现和恢复情况决定何时升级。</p>
+        <p className="mt-1 text-sm text-muted-foreground">可以沿用同一分化、训练日和动作，通过逐步提高次数或重量实现渐进超负荷。</p>
+        <div className="mt-3 grid gap-1.5 rounded-tile border border-border bg-surface p-4 text-sm leading-relaxed tablet:p-5">
+          <h3 className="font-bold text-highlight">加重示例 · 同一动作做 3 组，每组 8–12 次</h3>
+          <p>用 40 kg 从每组 8 次开始。连续两次都能做满每组 12 次且仍有余力，再加到 42.5 kg，从每组 8 次左右重来。</p>
+          <p className="text-muted-foreground">自重动作可以先增加次数或保持时长，稳定达到上限后再选稍难的变式。</p>
+        </div>
         <ol className="mt-3 divide-y divide-border overflow-hidden rounded-tile border border-border bg-surface">
           {progressionStages.map(({ level, title, window, action, ready }, index) => {
-            const { label, split } = planLevels[index];
+            const { label } = planLevels[index];
             return (
               <li key={level} className="grid gap-x-4 gap-y-2 p-4 tablet:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)_auto] tablet:items-start tablet:p-5">
                 <div>
@@ -182,7 +211,9 @@ export default function TrainingPlans({ selection, catalog, onSelect, onRetry }:
                   <p><strong className="font-semibold text-foreground">检查点</strong> {ready}</p>
                 </div>
                 <Button asChild variant="surface" size="catalog" className="justify-self-start">
-                  <a data-route href={planURL({ ...selection, level, split, day: undefined }).href}>查看{label}方案 <ArrowUpRight aria-hidden="true" /></a>
+                  <a data-route href={planURL({ ...selection, level, exerciseLevel: exerciseLevel === level ? undefined : exerciseLevel }).href}>
+                    查看{label}方案 <ArrowUpRight aria-hidden="true" />
+                  </a>
                 </Button>
               </li>
             );

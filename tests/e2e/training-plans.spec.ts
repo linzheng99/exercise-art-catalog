@@ -13,6 +13,7 @@ test("switches weekly splits and goals and opens the selected day's exercise", a
   const split = page.getByRole("combobox", { name: "训练分化" });
   const week = page.getByRole("region", { name: "一周课表" });
   const days = week.getByRole("group", { name: "选择训练日" });
+  const muscles = week.getByRole("list", { name: "当日主要肌群" });
   await expect(level).toHaveValue("beginner");
   await expect(split).toHaveValue("full");
   await expect(days.getByRole("button")).toHaveCount(7);
@@ -22,6 +23,8 @@ test("switches weekly splits and goals and opens the selected day's exercise", a
   }
   await expect(week.getByRole("button", { name: "周日 休息与恢复" })).toBeVisible();
   await expect(week.getByRole("button", { name: "周四 推 · 肩胸三头" })).toBeVisible();
+  await expect(muscles.getByRole("listitem")).toHaveText(["胸大肌", "肩部肌群", "三角肌中束", "肱三头肌"]);
+  await expect(week.getByRole("link", { name: /哑铃平板卧推/ }).getByText("主练 胸大肌")).toBeVisible();
 
   await level.selectOption("intermediate");
   await expect(split).toHaveValue("six");
@@ -31,6 +34,7 @@ test("switches weekly splits and goals and opens the selected day's exercise", a
   await split.selectOption("full");
   await days.getByRole("button", { name: "周二 中等强度有氧" }).click();
   await expect(week.getByText(/今天做 25 分钟有氧/)).toBeVisible();
+  await expect(muscles).toHaveCount(0);
   await page.reload();
   await expect(goal).toHaveValue("fat-loss");
   await expect(days.getByRole("button", { name: "周二 中等强度有氧" })).toHaveAttribute("aria-pressed", "true");
@@ -38,8 +42,11 @@ test("switches weekly splits and goals and opens the selected day's exercise", a
   await goal.selectOption("home");
   await level.selectOption("beginner");
   await days.getByRole("button", { name: "周三 全身 B" }).click();
-  const exercise = week.getByRole("list", { name: "当天动作" }).getByRole("link", { name: /哑铃直腿硬拉/ });
+  const exercises = week.getByRole("list", { name: "当天动作" }).getByRole("link");
+  const exercise = exercises.filter({ hasText: "哑铃直腿硬拉" });
   await expect(exercise).toContainText("2 组 × 10–15 次");
+  await expect(exercise.getByText("主练 腘绳肌")).toBeVisible();
+  await expect(muscles.getByRole("listitem")).toHaveText(["腘绳肌", "肩部肌群", "胸大肌", "股四头肌", "腹肌"]);
   await exercise.focus();
   await exercise.press("Enter");
   const detail = page.getByRole("dialog", { name: "哑铃直腿硬拉" });
@@ -52,10 +59,24 @@ test("switches weekly splits and goals and opens the selected day's exercise", a
 
   const roadmap = page.getByRole("region", { name: "从入门到高手" });
   await expect(roadmap.getByRole("listitem")).toHaveCount(3);
+  await expect(roadmap.getByText(/再加到 42\.5 kg/)).toBeVisible();
+  const exerciseIds = () => exercises.evaluateAll((links) => links.map((link) => link.getAttribute("data-id")));
+  const originalExercises = await exerciseIds();
+  await roadmap.getByRole("link", { name: "查看进阶方案" }).click();
+  await expect(level).toHaveValue("intermediate");
+  await expect(split).toHaveValue("full");
+  await expect(exercise).toContainText("3 组 × 10–15 次");
+  await expect.poll(exerciseIds).toEqual(originalExercises);
   await roadmap.getByRole("link", { name: "查看高手方案" }).click();
   await expect(level).toHaveValue("expert");
-  await expect(split).toHaveValue("five");
+  await expect(split).toHaveValue("full");
   await expect(goal).toHaveValue("home");
+  await expect(days.getByRole("button", { name: "周三 全身 B" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/exerciseLevel=beginner$/);
+  await page.reload();
+  await expect.poll(exerciseIds).toEqual(originalExercises);
+  await page.getByRole("link", { name: "使用当前水平的动作" }).click();
+  await expect(exercises.filter({ hasText: "哑铃保加利亚分腿蹲" })).toBeVisible();
 });
 
 test("every plan uses catalog exercises and leaves time for recovery", async ({ request }) => {

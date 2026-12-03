@@ -109,9 +109,11 @@ function mountExercisePreview(container, item, manifestURL) {
 
 ## 一周训练计划
 
-`plans/` 提供三日全身与三至六分化。目标包括增肌、减脂、塑形、家庭和力量训练，并配有入门、进阶、高手三个水平。切换目标、水平、分化和当天日期后，网址会记录选择。日程根据已有图鉴动作编排，组数、次数和组间休息属于该日计划的建议量。
+`plans/` 提供三日全身与三至六分化。目标包括增肌、减脂、塑形、家庭和力量训练，并配有入门、进阶、高手三个水平。网址记录目标、水平、分化和选中的训练日。当天课表汇总主要肌群，每个动作标注主练肌群及当天建议的组数、次数和组间休息。
 
-这些是面向一般健康成年人的可调整示例。训练分化按时间和恢复能力选择。在训练量相近时，分化与全身训练可以获得相近的力量和肌肉增长。减脂模板将有氧和力量训练组合，课表中的有氧时长可作为起点。进阶路线提供复盘节点和升级条件。[ACSM 抗阻训练立场声明](https://pubmed.ncbi.nlm.nih.gov/41843416/) · [分化与全身训练的荟萃分析](https://pubmed.ncbi.nlm.nih.gov/38595233/) · [成人体力活动指南](https://health.gov/paguidelines/second-edition/pdf/Physical_Activity_Guidelines_2nd_edition.pdf#page=63)
+这些是面向一般健康成年人的可调整示例。训练分化按时间和恢复能力选择。在训练量相近时，分化与全身训练可以获得相近的力量和肌肉增长。减脂模板将有氧和力量训练组合，课表中的有氧时长可作为起点。[ACSM 抗阻训练立场声明](https://pubmed.ncbi.nlm.nih.gov/41843416/) · [分化与全身训练的荟萃分析](https://pubmed.ncbi.nlm.nih.gov/38595233/) · [成人体力活动指南](https://health.gov/paguidelines/second-edition/pdf/Physical_Activity_Guidelines_2nd_edition.pdf#page=63)
+
+从进阶路线查看其他阶段时，课表沿用当前分化、训练日和动作。路线示例采用渐进超负荷，先在同一重量下提高次数，稳定达到次数上限后再小幅加重。[ACSM 进阶训练模型](https://pubmed.ncbi.nlm.nih.gov/19204579/) · [加重与增加次数的对比研究](https://pubmed.ncbi.nlm.nih.gov/36199287/)
 
 ## 本地运行
 

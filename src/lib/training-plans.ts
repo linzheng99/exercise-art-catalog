@@ -78,9 +78,9 @@ const unilateral = new Set([
 ]);
 const shapeFocus = new Set<Movement>(["hipExtension", "lateral", "rearShoulder", "outerHip", "core", "sideCore", "dynamicCore"]);
 
-function prescribe(movement: Movement, primary: boolean, goal: PlanGoal, level: number): PlanExercise {
+function prescribe(movement: Movement, primary: boolean, goal: PlanGoal, level: number, exerciseTier: number): PlanExercise {
   const options = exercises[movement][goal === "home" ? "home" : "gym"];
-  const id = typeof options === "string" ? options : options[level];
+  const id = typeof options === "string" ? options : options[exerciseTier];
   const hold = movement === "core" || movement === "sideCore";
   const heavy = goal === "strength" && primary;
   const sets = (() => {
@@ -98,8 +98,9 @@ function prescribe(movement: Movement, primary: boolean, goal: PlanGoal, level: 
   return { id, sets, amount: `${target}${unilateral.has(id) ? " / 侧" : ""}`, restSeconds: heavy ? 120 + level * 30 : primary ? 90 : 60 };
 }
 
-export function buildWeek({ goal, level, split }: PlanSelection): PlanDay[] {
+export function buildWeek({ goal, level, split, exerciseLevel = level }: PlanSelection): PlanDay[] {
   const tier = planLevels.findIndex(({ id }) => id === level);
+  const exerciseTier = planLevels.findIndex(({ id }) => id === exerciseLevel);
   return schedules[split].map((key, index) => {
     const cardioMinutes = goal === "fat-loss" && conditioningDays[split].includes(index) ? [15, 25, 30][tier] : undefined;
     if (key === "rest") return cardioMinutes
@@ -112,7 +113,7 @@ export function buildWeek({ goal, level, split }: PlanSelection): PlanDay[] {
       title,
       exercises: movements.map((movement, i) => {
         const emphasis = goal === "shape" && (movement === "calf" || (key === "full-c" && movement === "legCurl"));
-        return prescribe(emphasis ? "outerHip" : movement, i < 2, goal, tier);
+        return prescribe(emphasis ? "outerHip" : movement, i < 2, goal, tier, exerciseTier);
       }),
       cardioMinutes,
     };
@@ -120,7 +121,7 @@ export function buildWeek({ goal, level, split }: PlanSelection): PlanDay[] {
 }
 
 export const progressionStages = [
-  { level: "beginner", title: "练熟动作", window: "先练 4–6 周后复盘", action: "从三日全身开始。记下每组次数和重量，每组留约 2–3 次余力。", ready: "连续两周能按计划训练，主要动作姿势稳定，下一次训练前已恢复。" },
-  { level: "intermediate", title: "逐步加量", window: "练习 6–8 周后复盘", action: "尝试上肢／下肢四分化。连续两次训练每组都达到次数上限时，用最小可用增量加重。", ready: "能稳定完成四天计划，训练表现持续数周稳定，再考虑增加训练日。" },
-  { level: "expert", title: "按恢复调整", window: "在进阶训练稳定后开始", action: "根据时间和恢复选择五分化或六分化。优先增加需要发展的肌群训练量，分次调整。", ready: "每周回看完成量和表现。若连续两次训练明显退步，先减少几组再观察。" },
+  { level: "beginner", title: "练稳动作", window: "先练 4–6 周后复盘", action: "选择能完成次数下限、还剩约 2–3 次余力的重量，记下每组重量和完成次数。", ready: "连续两周按计划完成训练，动作稳定，下次训练前能恢复。" },
+  { level: "intermediate", title: "先加次数，再加重量", window: "每 6–8 周复盘", action: "沿用同一分化和动作，在目标范围内逐步增加次数。达到上限后，小幅加重并从次数下限重新做起。", ready: "连续两次训练各组都达到次数上限，动作稳定，最后一组还留约 1–2 次余力，再尝试加重。" },
+  { level: "expert", title: "按恢复调整训练量", window: "每周回看训练表现", action: "保持重点动作，每次只调整重量、次数或组数中的一项。需要更多训练量且恢复充足时，可以给重点动作加一组。", ready: "若连续两次训练表现下降，先维持重量或减少组数，等表现回稳后再加量。" },
 ] as const;

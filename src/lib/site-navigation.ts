@@ -48,6 +48,7 @@ export function planURL(plan?: PlanSelection, exercise?: string) {
     url.searchParams.set("level", plan.level);
     url.searchParams.set("split", plan.split);
     if (plan.day !== undefined) url.searchParams.set("day", String(plan.day + 1));
+    if (plan.exerciseLevel) url.searchParams.set("exerciseLevel", plan.exerciseLevel);
   }
   if (exercise) url.searchParams.set("exercise", exercise);
   return url;
