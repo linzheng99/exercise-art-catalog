@@ -8,7 +8,7 @@ import { siteURL } from "@/lib/site-navigation";
 const downloads = [
   { path: liteManifestPath, filename: "exercise-art-catalog-lite.json", label: "下载轻量目录" },
   { path: "manifest.json", filename: "exercise-art-catalog.json", label: "下载完整目录" },
-  { path: activitiesPath, filename: "exercise-art-activities.json", label: "下载运动项目与 MET" },
+  { path: activitiesPath, filename: "exercise-art-activities.json", label: "下载运动项目数据" },
 ];
 
 export function DataIntegration({ className }: { className: string }) {

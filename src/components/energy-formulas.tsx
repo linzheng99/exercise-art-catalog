@@ -20,7 +20,7 @@ function EnergyFormulas() {
           </div>
         ))}
       </dl>
-      <p>MET 取决于运动项目与实际强度。活动消耗扣除同一时段约 1 MET 的静息消耗，最低为 0。</p>
+      <p>MET 是代谢当量，表示运动时每分钟的消耗约是安静休息时的几倍。网站按所选项目和强度取参考值。活动消耗扣除同一时段约 1 MET 的静息消耗，最低为 0。</p>
       <h3 className="pt-2 font-semibold text-foreground">力量训练按组估算</h3>
       <ul className="list-disc space-y-1 ps-5">
         <li>动作分钟 = 组数 × 每组次数 × 每次动作秒数 ÷ 60。计时动作使用每组动作秒数。</li>
@@ -50,7 +50,7 @@ export function EnergyFormulaDialog({ className }: { className: string }) {
         </div>
         <div className="min-w-0 space-y-4 overflow-y-auto overscroll-contain p-4 text-sm tablet:p-6">
           <DialogDescription className="leading-relaxed text-muted-foreground">
-            使用 19–59 岁成人的标准 MET。选择项目和强度后，输入体重及实际活动时长。
+            选择项目和强度，填入体重与活动时长或组数，页面会自动估算。公式使用 19–59 岁成人的活动强度参考值。
           </DialogDescription>
           <EnergyFormulas />
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-highlight underline">

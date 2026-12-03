@@ -30,16 +30,16 @@ const percentFormat = new Intl.NumberFormat("zh-CN", { style: "percent", maximum
 
 function formatKcal(estimate?: number, upper?: number) {
   if (estimate === undefined) return "—";
-  return upper !== undefined && upper !== estimate ? `约 ${estimate}–${upper} kcal` : `约 ${estimate} kcal`;
+  return upper !== undefined && upper !== estimate ? `约 ${estimate}–${upper} 千卡` : `约 ${estimate} 千卡`;
 }
 
 function BenchPressStudy() {
   return (
     <div className="grid gap-2 rounded-lg bg-muted p-3 text-sm">
       <p className="font-semibold">一组史密斯机平板卧推至力竭</p>
-      <p className="text-lg font-bold text-highlight">约 8–12 kcal</p>
+      <p className="text-lg font-bold text-highlight">约 8–12 千卡</p>
       <p className="text-muted-foreground">13 名有训练经验的男性，负重为单次最大重量的 70%、80% 或 90%。区间为各负重条件平均值的范围，包含有氧、无氧和组后恢复消耗。</p>
-      <p className="text-muted-foreground">80% 单次最大重量时，平均做 8 次，约 11.3 kcal。这是研究条件下的组均值，个人消耗随训练条件而变。</p>
+      <p className="text-muted-foreground">80% 单次最大重量时，平均做 8 次，约 11.3 千卡。这是研究条件下的组均值，个人消耗随训练条件而变。</p>
       <a href="https://pubmed.ncbi.nlm.nih.gov/20703175/" rel="noreferrer" className="w-fit text-highlight underline">Scott 等，2011 · 卧推实验</a>
     </div>
   );
@@ -107,7 +107,8 @@ export function EnergyEstimate({ profiles, basis = "activity_match", resistance,
     <section className="grid min-w-0 gap-3.5 rounded-tile border border-border bg-surface p-4 tablet:p-5" aria-label="热量估算">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h3 className="text-lg font-bold">热量估算</h3>
-        <span className="text-xs text-muted-foreground">{study ? "研究参考" : basis === "category_proxy" ? "同类活动估算" : "匹配的 MET 参考"}</span>
+        {study && <span className="text-xs text-muted-foreground">研究参考</span>}
+        {!study && basis === "category_proxy" && <span className="text-xs text-muted-foreground">同类活动估算</span>}
       </div>
       <div className="grid grid-cols-2 items-end gap-2.5">
         {resistance && (
@@ -152,8 +153,8 @@ export function EnergyEstimate({ profiles, basis = "activity_match", resistance,
             ))}
           </div>
           <div className="grid grid-cols-2 gap-2.5 rounded-lg bg-muted p-3" role="status">
-            <div><p className="text-xs text-muted-foreground">{resistance ? "所填时段总消耗（MET 粗估）" : "总消耗"}</p><p className="text-lg font-bold text-highlight">{formatKcal(energy?.total, upperEnergy?.total)}</p></div>
-            <div><p className="text-xs text-muted-foreground">{resistance ? "所填时段活动消耗" : "活动消耗"}</p><p className="text-lg font-bold">{formatKcal(energy?.active, upperEnergy?.active)}</p></div>
+            <div><p className="text-xs text-muted-foreground">运动额外消耗</p><p className="text-lg font-bold text-highlight">{formatKcal(energy?.active, upperEnergy?.active)}</p></div>
+            <div><p className="text-xs text-muted-foreground">总消耗（含静息）</p><p className="text-lg font-bold">{formatKcal(energy?.total, upperEnergy?.total)}</p></div>
             {setEnergy && <p className="col-span-2 text-xs text-muted-foreground">动作 {timeFormat.format(setEnergy.workMinutes)} 分钟 · 组间休息 {timeFormat.format(setEnergy.restMinutes)} 分钟</p>}
             {automatic && (loadRatio === undefined
               ? <p className="col-span-2 text-xs text-muted-foreground">{oneRepMax < load
@@ -161,14 +162,14 @@ export function EnergyEstimate({ profiles, basis = "activity_match", resistance,
                 : "填写本次负重和已知的同动作单次最大重量，可按相对负重选档。"}</p>
               : <p className="col-span-2 text-xs text-muted-foreground">相对负重约 {percentFormat.format(loadRatio)} · {profile.label}</p>)}
             {showLoadVolume && <p className="col-span-2 text-xs text-muted-foreground">累计负重 {timeFormat.format(loadVolume)} kg</p>}
-            {resistance && <p className="col-span-2 text-xs text-muted-foreground">通用 MET 可能低估短组的无氧消耗。最后一组做完后的恢复未计入。</p>}
+            {resistance && <p className="col-span-2 text-xs text-muted-foreground">以上为所填时段的粗估。短组的估算可能偏低，最后一组做完后的恢复未计入。</p>}
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
             {bySets ? "体重会同步到其他动作和项目。" : "修改体重或时长会更新此浏览器中所有动作和项目的默认值。"}
             {bySets && "组间按安静站立粗估。"}
             {automatic && "可根据每组实际用力程度手动选择强度。"}
             {!bySets && resistance && "请填实际做动作的时间。"}
-            {" "}<a href={profile.source} rel="noreferrer" className="text-highlight underline">{profile.met}{rangeProfile && `–${rangeProfile.met}`} MET · 来源 {profile.code}{rangeProfile && ` / ${rangeProfile.code}`}</a>
+            {" "}<a href={profile.source} rel="noreferrer" className="text-highlight underline">估算依据</a>
           </p>
         </>
       )}

@@ -373,7 +373,7 @@ test("data integration copies the lite address and downloads either catalog", as
   for (const { label, url, filename } of [
     { label: "下载轻量目录", url: index.url(), filename: "exercise-art-catalog-lite.json" },
     { label: "下载完整目录", url: full.url(), filename: "exercise-art-catalog.json" },
-    { label: "下载运动项目与 MET", url: activities.url(), filename: "exercise-art-activities.json" },
+    { label: "下载运动项目数据", url: activities.url(), filename: "exercise-art-activities.json" },
   ]) {
     const link = guide.getByRole("link", { name: label });
     await expect(link).toHaveAttribute("href", url);
@@ -433,6 +433,7 @@ test("browse activity categories and share energy inputs across activities and a
   await water.click();
   await expect(page).toHaveURL(/activities\/\?category=water$/);
   const swimming = page.getByRole("button", { name: /^自由泳 休闲慢速/ });
+  await expect(swimming).not.toContainText(/\bMET\b/);
   await swimming.click();
   const calculator = page.getByRole("dialog").getByRole("region", { name: "热量估算" });
   const result = calculator.getByRole("status");
@@ -440,18 +441,21 @@ test("browse activity categories and share energy inputs across activities and a
   const duration = calculator.getByRole("spinbutton", { name: "活动时长（分钟）" });
   await expect(weight).toHaveValue("70");
   await expect(duration).toHaveValue("30");
-  await expect(result).toContainText("约 203 kcal");
+  await expect(result).toContainText("运动额外消耗");
+  await expect(result).toContainText("总消耗（含静息）");
+  await expect(result).toContainText("约 168 千卡");
+  await expect(result).toContainText("约 203 千卡");
   await weight.fill("80");
   await duration.fill("45");
-  await expect(result).toContainText("约 348 kcal");
-  await expect(result).toContainText("约 288 kcal");
+  await expect(result).toContainText("约 348 千卡");
+  await expect(result).toContainText("约 288 千卡");
   await weight.fill("");
   await expect(weight).toHaveValue("");
-  await expect(result).not.toContainText("kcal");
+  await expect(result).not.toContainText("千卡");
   await weight.blur();
   await expect(weight).toHaveValue("80");
   await expect(calculator.getByText("计算公式", { exact: true })).toHaveCount(0);
-  await expect(calculator.getByText(/MET × 体重.*60/)).toHaveCount(0);
+  await expect(calculator).not.toContainText(/\bMET\b/);
   await page.keyboard.press("Escape");
   await expect(swimming).toBeFocused();
 
@@ -462,9 +466,9 @@ test("browse activity categories and share energy inputs across activities and a
   await page.getByRole("button", { name: /^爬山/ }).click();
   await expect(weight).toHaveValue("80");
   await expect(duration).toHaveValue("45");
-  await expect(result).toContainText("约 420 kcal");
-  await expect(result).toContainText("约 360 kcal");
-  await expect(calculator.getByRole("link", { name: /来源 17035/ })).toHaveAttribute("href", "https://pacompendium.com/walking/");
+  await expect(result).toContainText("约 420 千卡");
+  await expect(result).toContainText("约 360 千卡");
+  await expect(calculator.getByRole("link", { name: "估算依据" })).toHaveAttribute("href", "https://pacompendium.com/walking/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.goto("./catalog/?exercise=glute-bridge");
   await expect(weight).toHaveValue("80");
@@ -496,7 +500,7 @@ test("all exercises have an estimate with a traceable basis", async ({ page, req
   await page.goto("./catalog/?exercise=bodyweight-squat");
   const calculator = page.getByRole("dialog").getByRole("region", { name: "热量估算" });
   await expect(calculator.getByText("计算公式", { exact: true })).toHaveCount(0);
-  await expect(calculator.getByText(/MET × 体重.*60/)).toHaveCount(0);
+  await expect(calculator).not.toContainText(/\bMET\b/);
   await calculator.getByRole("spinbutton", { name: "体重（kg）" }).fill("70");
   await expect(calculator.getByRole("combobox", { name: "估算方式" })).toHaveValue("sets");
   await calculator.getByRole("spinbutton", { name: "组数", exact: true }).fill("4");
@@ -508,19 +512,19 @@ test("all exercises have an estimate with a traceable basis", async ({ page, req
   const result = calculator.getByRole("status");
   await expect(result).toContainText("动作 4 分钟 · 组间休息 4.5 分钟");
   await expect(result).toContainText("累计负重 480 kg");
-  await expect(result).toContainText("约 21 kcal");
-  await expect(result).toContainText("约 11 kcal");
+  await expect(result).toContainText("约 21 千卡");
+  await expect(result).toContainText("约 11 千卡");
   await reps.fill("");
-  await expect(result).not.toContainText("kcal");
+  await expect(result).not.toContainText("千卡");
   await reps.fill("12");
   await calculator.getByRole("combobox", { name: "估算方式" }).selectOption("time");
   await calculator.getByRole("spinbutton", { name: "活动时长（分钟）" }).fill("20");
-  await expect(calculator.getByRole("status")).toContainText("约 70 kcal");
+  await expect(calculator.getByRole("status")).toContainText("约 70 千卡");
   await calculator.getByRole("combobox", { name: "活动强度" }).selectOption("02057");
-  await expect(calculator.getByRole("status")).toContainText("约 152 kcal");
+  await expect(calculator.getByRole("status")).toContainText("约 152 千卡");
   await page.goto("./catalog/?exercise=glute-bridge");
   await expect(calculator.getByText("同类活动估算")).toBeVisible();
-  await expect(calculator.getByRole("status")).toContainText("kcal");
+  await expect(calculator.getByRole("status")).toContainText("千卡");
   await page.goto("./catalog/?exercise=forearm-plank");
   await expect(calculator.getByRole("spinbutton", { name: "每组动作时长（秒）" })).toBeVisible();
   await expect(calculator.getByRole("spinbutton", { name: "每组次数" })).toHaveCount(0);
@@ -540,23 +544,23 @@ test("uses relative load to recalculate calories and shows a range without a val
   await calculator.getByRole("spinbutton", { name: "组间休息（秒）" }).fill("60");
   await load.fill("60");
   await expect(result).toContainText("累计负重 1,920 kg");
-  await expect(result).toContainText("约 11–16 kcal");
-  await expect(result).toContainText("约 6–10 kcal");
+  await expect(result).toContainText("约 11–16 千卡");
+  await expect(result).toContainText("约 6–10 千卡");
 
   await max.fill("75");
   await expect(result).toContainText("相对负重约 80% · 高强度抗阻训练");
-  await expect(result).toContainText("约 16 kcal");
+  await expect(result).toContainText("约 16 千卡");
   await load.fill("45");
   await expect(result).toContainText("相对负重约 60% · 常规抗阻训练");
-  await expect(result).toContainText("约 11 kcal");
+  await expect(result).toContainText("约 11 千卡");
   await max.fill("40");
   await expect(max).toHaveAttribute("aria-invalid", "true");
-  await expect(result).toContainText("约 11–16 kcal");
+  await expect(result).toContainText("约 11–16 千卡");
 
   await intensity.selectOption("02050");
   await expect(max).toHaveCount(0);
-  await expect(result).toContainText("约 16 kcal");
-  await expect(result).not.toContainText("约 11–16 kcal");
+  await expect(result).toContainText("约 16 千卡");
+  await expect(result).not.toContainText("约 11–16 千卡");
 });
 
 test("defaults barbell bench press to the one-set study and labels the optional MET estimate by time scope", async ({ page }) => {
@@ -565,22 +569,24 @@ test("defaults barbell bench press to the one-set study and labels the optional 
   const method = calculator.getByRole("combobox", { name: "估算方式" });
   await expect(method).toHaveValue("study");
   await expect(calculator.getByText("一组史密斯机平板卧推至力竭")).toBeVisible();
-  await expect(calculator.getByText("约 8–12 kcal", { exact: true })).toBeVisible();
+  await expect(calculator.getByText("约 8–12 千卡", { exact: true })).toBeVisible();
   await expect(calculator.getByRole("link", { name: /Scott/ })).toHaveAttribute("href", "https://pubmed.ncbi.nlm.nih.gov/20703175/");
   await expect(calculator.getByRole("status")).toHaveCount(0);
 
   await method.selectOption("sets");
   await calculator.getByRole("combobox", { name: "活动强度" }).selectOption("02050");
   const result = calculator.getByRole("status");
-  await expect(result).toContainText("所填时段总消耗（MET 粗估）");
-  await expect(result).toContainText("约 3 kcal");
+  await expect(result).toContainText("总消耗（含静息）");
+  await expect(result).toContainText("所填时段的粗估");
+  await expect(calculator).not.toContainText(/\bMET\b/);
+  await expect(result).toContainText("约 3 千卡");
   await expect(result).toContainText("最后一组做完后的恢复未计入");
 
   await method.selectOption("study");
-  await expect(calculator.getByText("约 8–12 kcal", { exact: true })).toBeVisible();
+  await expect(calculator.getByText("约 8–12 千卡", { exact: true })).toBeVisible();
   await page.goto("./catalog/?exercise=fedb-smith-machine-bench-press");
   await expect(method).toHaveValue("study");
-  await expect(calculator.getByText("约 8–12 kcal", { exact: true })).toBeVisible();
+  await expect(calculator.getByText("约 8–12 千卡", { exact: true })).toBeVisible();
 });
 
 test("catalog requests only the lite index and the opened detail, then reuses the detail", async ({ page }) => {

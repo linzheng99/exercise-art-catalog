@@ -21,7 +21,6 @@ function ActivityCard({ activity }: { activity: Activity }) {
           <span className="grid min-w-0 gap-1.5">
             <strong className="text-sm tablet:text-base">{name}</strong>
             <span className="text-xs leading-relaxed text-muted-foreground">{condition}</span>
-            <span className="text-xs font-semibold text-highlight">{activity.met} MET</span>
           </span>
           <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-highlight" aria-hidden="true" />
         </button>
