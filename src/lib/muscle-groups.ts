@@ -6,8 +6,8 @@ export interface MuscleGroup {
 
 export const muscleGroups: MuscleGroup[] = [
   { id: "chest", name: "胸部", muscles: ["胸大肌"] },
-  { id: "back", name: "背部", muscles: ["背阔肌", "中背部", "下背部", "斜方肌", "斜方肌中束", "菱形肌"] },
-  { id: "shoulders", name: "肩部", muscles: ["肩部肌群", "三角肌前束", "三角肌中束", "三角肌后束"] },
+  { id: "back", name: "背部", muscles: ["背阔肌", "大圆肌", "中背部", "下背部", "竖脊肌", "斜方肌", "斜方肌上束", "斜方肌中束", "斜方肌下束", "菱形肌"] },
+  { id: "shoulders", name: "肩部", muscles: ["肩部肌群", "三角肌前束", "三角肌中束", "三角肌后束", "冈下肌", "小圆肌"] },
   { id: "core", name: "腹部", muscles: ["腹肌", "腹直肌", "腹横肌"] },
   { id: "biceps", name: "肱二头肌", muscles: ["肱二头肌"] },
   { id: "triceps", name: "肱三头肌", muscles: ["肱三头肌"] },

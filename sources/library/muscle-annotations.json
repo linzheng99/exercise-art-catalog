@@ -1,0 +1,42 @@
+[
+  {
+    "muscles": ["大圆肌"],
+    "exercise_ids": [
+      "lat-pulldown",
+      "fedb-close-grip-front-lat-pulldown",
+      "fedb-underhand-cable-pulldowns",
+      "fedb-wide-grip-pulldown-behind-the-neck"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/12423182/"
+  },
+  {
+    "muscles": ["大圆肌"],
+    "exercise_ids": ["fedb-pullups", "fedb-chin-up"],
+    "source": "https://onlinelibrary.wiley.com/doi/full/10.1111/sms.13780"
+  },
+  {
+    "muscles": ["斜方肌下束"],
+    "exercise_ids": ["fedb-pullups", "fedb-chin-up"],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/21068680/"
+  },
+  {
+    "muscles": ["斜方肌上束"],
+    "exercise_ids": ["fedb-dumbbell-shrug", "fedb-barbell-shrug"],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/26409441/"
+  },
+  {
+    "muscles": ["竖脊肌"],
+    "exercise_ids": ["fedb-hyperextensions-back-extensions", "fedb-romanian-deadlift"],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/33948095/"
+  },
+  {
+    "muscles": ["竖脊肌"],
+    "exercise_ids": ["fedb-barbell-deadlift", "fedb-trap-bar-deadlift"],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/26840440/"
+  },
+  {
+    "muscles": ["冈下肌", "小圆肌"],
+    "exercise_ids": ["fedb-external-rotation"],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/15296366/"
+  }
+]

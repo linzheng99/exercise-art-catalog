@@ -68,6 +68,19 @@ test("the published subpath supports catalog search, filters and pagination", as
   await expect(page.getByRole("list", { name: "训练肌群" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "背部动作" })).toBeFocused();
   await expect(count).toHaveText(`${backExercises.length} 个动作`);
+  const muscleFilter = page.getByRole("combobox", { name: "筛选肌群" });
+  const filterLabels = ["细分肌群", ...backMuscles, "大圆肌", "竖脊肌", "斜方肌上束", "斜方肌下束"];
+  await expect.poll(async () => (await muscleFilter.getByRole("option").allTextContents()).sort()).toEqual(filterLabels.sort());
+  await muscleFilter.selectOption("大圆肌");
+  const teresMajorExercises = backExercises.filter(({ secondary_muscles }) => secondary_muscles?.includes("大圆肌"));
+  expect(teresMajorExercises.length).toBeGreaterThan(0);
+  await expect(count).toHaveText(`${teresMajorExercises.length} 个动作`);
+  const pulldown = page.getByRole("link", { name: /正握宽距高位下拉/ });
+  await pulldown.click();
+  await expect(page.getByRole("dialog").locator("#detail-secondary")).toContainText("大圆肌");
+  await page.keyboard.press("Escape");
+  await expect(muscleFilter).toHaveValue("大圆肌");
+  await muscleFilter.selectOption("");
   await page.getByRole("button", { name: "入门", exact: true }).click();
   await expect(count).toHaveText(`${backExercises.filter((item) => item.difficulty === "beginner").length} 个动作`);
   const visibleCards = await cards.all();
@@ -75,6 +88,10 @@ test("the published subpath supports catalog search, filters and pagination", as
   for (const card of visibleCards) await expect(card.getByText("入门", { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "背部动作" })).toBeVisible();
+  await muscleFilter.selectOption("大圆肌");
+  await page.getByRole("link", { name: "查看全部", exact: true }).click();
+  await expect(muscleFilter).toHaveValue("");
+  await expect(muscleFilter.getByRole("option", { name: "肱二头肌", exact: true })).toHaveCount(1);
 });
 
 test("the muscle atlas separates stretching, cardio and muscle browsing", async ({ page, context, request }) => {

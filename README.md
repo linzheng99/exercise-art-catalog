@@ -6,7 +6,7 @@
 
 ## 图鉴内容
 
-- **查找动作**　「训练分类」提供按主要肌群、拉伸和有氧三个入口。肌群卡片统计对应主要肌群的其他训练动作。三个入口都可以再按难度、器械或细分肌群筛选，每页显示 24 个动作。打开「全部动作」可搜索整个目录。
+- **查找动作**　「训练分类」提供按主要肌群、拉伸和有氧三个入口。肌群卡片统计对应主要肌群的其他训练动作。三个入口都可以再按难度、器械或细分肌群筛选，每页显示 24 个动作。选中训练部位时，细分肌群仅列出该部位在当前目录中有动作匹配的肌肉。打开「全部动作」可搜索整个目录。
 - **浏览运动项目**　从「训练分类」直接进入水上、户外、球类、冰雪及身心舞蹈分类，点击具体项目查看热量。运动项目和图鉴动作共用体重和活动时长。
 - **安排一周训练**　从页眉进入「训练计划」。选择目标、水平和训练分化，查看当天动作、训练量和恢复安排。
 - **查看动作**　点击卡片后在动作列表上打开详情弹窗，查看参考组数和每组次数或时长。步骤默认显示中文，点 **English** 可查看英文。原创动作档案还提供常见错误，仅有来源链接的条目可从详情打开原站说明。
@@ -156,4 +156,5 @@ npm run test:e2e
 - `sources/library/free-exercise-db.zh-CN.json` 保存与上游快照对应的简体中文机器译文。更新英文步骤时同步更新译文和 `blob_sha`。已有中文动作档案优先使用撰写的步骤。构建保留 `manifest.json` 的 `steps` 与 `steps_language`，用可选字段 `steps_translations` 提供另一种语言。
 - `sources/library/references.json` 维护常见动作的中文名称、检索词和已匹配的 MuscleWiki、RepDB 动作页。`sources/library/website-references.json` 收录两站各 4 个额外变式的简短中文介绍与原站链接。[MuscleWiki](https://musclewiki.com/exercises) · [RepDB](https://exercise-dataset.com/)
 - `sources/library/free-exercise-db.names.zh-CN.json` 按上游动作标识补充其余动作的简体中文主名称。图鉴、详情与清单优先显示中文，`english_name` 保留英文原名并支持检索。
+- `sources/library/muscle-annotations.json` 按站内动作标识记录肌群研究依据。构建时将核对过的细分标注合入 `secondary_muscles`，供筛选和详情使用。
 - 原创插画条目的主要肌群指画面中强调的部位，其他参与肌群列在辅助肌群。第三方动作图、视频和整包数据各自遵循上游许可。[Free Exercise DB 图片说明](https://github.com/wrkout/exercises.json/blob/master/CONTRIBUTING.md#exercise-images) · [MuscleWiki 条款](https://musclewiki.com/terms) · [RepDB 数据许可](https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md)

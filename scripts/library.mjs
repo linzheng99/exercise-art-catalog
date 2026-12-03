@@ -103,9 +103,10 @@ function withReferenceLinks(item, indexes, instructions, difficultyById) {
 }
 
 export async function mergeReferenceLibrary(illustrated) {
-  const [snapshot, indexes, websiteReferences, localized, localizedNames] = await Promise.all([
+  const [snapshot, indexes, websiteReferences, localized, localizedNames, annotations] = await Promise.all([
     readJSON('free-exercise-db.json'), readJSON('references.json'), readJSON('website-references.json'),
     readJSON('free-exercise-db.zh-CN.json'), readJSON('free-exercise-db.names.zh-CN.json'),
+    readJSON('muscle-annotations.json'),
   ]);
   const originalIDs = new Set(snapshot.exercises.map(({ id }) => id));
   const difficultyById = new Map(snapshot.exercises.map(({ id, level }) => [id, level]));
@@ -146,11 +147,28 @@ export async function mergeReferenceLibrary(illustrated) {
       return name ? { ...item, name, name_language: 'zh-CN' } : item;
     }),
   ];
-  if (new Set(exercises.map(({ id }) => id)).size !== exercises.length) throw new Error('动作目录存在重复的站内标识');
+  const exerciseIDs = new Set(exercises.map(({ id }) => id));
+  if (exerciseIDs.size !== exercises.length) throw new Error('动作目录存在重复的站内标识');
+
+  // 按已核对的动作变式补充细分肌群，保留原有主要肌群与归类。
+  const musclesByID = new Map();
+  for (const { exercise_ids, muscles, source } of annotations) {
+    if (!exercise_ids.length || !muscles.length || !source?.startsWith('https://')) throw new Error('肌群补充标注缺少数据或来源');
+    for (const id of exercise_ids) {
+      if (!exerciseIDs.has(id)) throw new Error(`肌群补充标注包含失效的动作标识 ${id}`);
+      musclesByID.set(id, [...(musclesByID.get(id) ?? []), ...muscles]);
+    }
+  }
 
   return {
     schema_version: 1,
     upstream: { free_exercise_db: { count: snapshot.exercises.length, blob_sha: snapshot.blob_sha, license: snapshot.license } },
-    exercises,
+    exercises: exercises.map((item) => {
+      const extra = musclesByID.get(item.id);
+      if (!extra) return item;
+      const secondary = new Set([...(item.secondary_muscles ?? []), ...extra]);
+      secondary.delete(item.muscle);
+      return { ...item, secondary_muscles: [...secondary] };
+    }),
   };
 }

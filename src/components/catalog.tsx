@@ -44,10 +44,12 @@ export function Catalog({ catalog, browse, onRetry }: {
       if (type) return item.movement_type === type.name;
       return !trainingTypeFor(item.movement_type);
     }) : fullIndex;
+    const availableMuscles = index.flatMap(({ muscles }) => muscles);
+    const subgroups = group ? availableMuscles.filter((name) => group.muscles.includes(name)) : availableMuscles;
     return {
       index,
       options: {
-        muscle: filterOptions(index.flatMap((entry) => entry.muscles)),
+        muscle: filterOptions(subgroups),
         equipment: filterOptions(index.map(({ item }) => item.equipment)),
         source: filterOptions(index.flatMap((entry) => entry.sources), true),
       },
