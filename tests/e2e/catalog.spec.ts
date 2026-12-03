@@ -76,6 +76,17 @@ test("the published subpath supports catalog search, filters and pagination", as
   expect(teresMajorExercises.length).toBeGreaterThan(0);
   await expect(count).toHaveText(`${teresMajorExercises.length} 个动作`);
   const pulldown = page.getByRole("link", { name: /正握宽距高位下拉/ });
+  await expect(pulldown.locator("dt")).toHaveText(["目标肌群", "辅助肌群"]);
+  await expect(pulldown.locator("dt")).toHaveClass(["sr-only", "sr-only"]);
+  await expect(pulldown.getByText("背阔肌", { exact: true })).toBeVisible();
+  await expect(pulldown.locator("dd").filter({ hasText: "大圆肌" })).toBeVisible();
+  const gap = await pulldown.evaluate((card) =>
+    card.querySelector("dl")!.getBoundingClientRect().top - card.querySelector('p[lang="en"]')!.getBoundingClientRect().bottom,
+  );
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThanOrEqual(8);
+  const muscleColors = await pulldown.locator("dd").evaluateAll((elements) => elements.map((element) => getComputedStyle(element).color));
+  expect(new Set(muscleColors).size).toBe(2);
   await pulldown.click();
   await expect(page.getByRole("dialog").locator("#detail-secondary")).toContainText("大圆肌");
   await page.keyboard.press("Escape");
@@ -149,6 +160,7 @@ test("the muscle atlas separates stretching, cardio and muscle browsing", async 
 
 test("keeps the theme across pages and gives catalog cards equal dimensions", async ({ page }) => {
   const longEquipment = "可调节训练凳与多功能双滑轮配重训练器";
+  const longSecondary = ["腹肌", "髋内收肌群", "肱二头肌", "小腿肌群", "前臂肌群", "臀肌", "腘绳肌", "中背部", "股四头肌", "斜方肌"];
   await page.route("**/manifest-lite.json", async (route) => {
     const response = await route.fetch();
     const manifest: { schema_version: number; exercises: ExerciseListEntry[] } = await response.json();
@@ -158,6 +170,7 @@ test("keeps the theme across pages and gives catalog cards equal dimensions", as
       name: "使用可调节训练凳进行的坐姿单臂交替哑铃肩部推举动作",
       english_name: "Alternating Single-Arm Seated Dumbbell Shoulder Press with Adjustable Bench",
       equipment: longEquipment,
+      secondary_muscles: longSecondary,
       artwork: null,
     };
     await route.fulfill({ response, json: { ...manifest, exercises } });
@@ -184,6 +197,11 @@ test("keeps the theme across pages and gives catalog cards equal dimensions", as
   const gallery = page.getByRole("list", { name: "动作列表" });
   const cards = gallery.getByRole("link");
   await expect(cards).toHaveCount(12);
+  const auxiliary = gallery.getByText(longSecondary.join("、"), { exact: true });
+  await expect(auxiliary).toBeVisible();
+  expect(await auxiliary.evaluate((element) => element.scrollHeight === element.clientHeight && element.scrollWidth === element.clientWidth)).toBe(true);
+  const curl = cards.filter({ has: page.getByRole("heading", { name: "站姿哑铃弯举", exact: true }) });
+  await expect(curl.locator("dd")).toHaveText(["肱二头肌"]);
   const sizes = await cards.evaluateAll((elements) => elements.map((card) => {
     const { width, height } = card.getBoundingClientRect();
     return { width, height };
