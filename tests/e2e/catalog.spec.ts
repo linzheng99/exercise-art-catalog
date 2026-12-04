@@ -401,6 +401,11 @@ test("opens the heat formulas to the right of data integration", async ({ page }
   await formula.press("Enter");
   const dialog = page.getByRole("dialog", { name: "热量计算公式" });
   await expect(dialog.getByText("总消耗（kcal）", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("静息消耗（kcal）", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("≈ 体重（kg）× 同一时段的分钟数 ÷ 60", { exact: true })).toBeVisible();
+  await expect(dialog.getByText(/max\(总消耗 − 同时段的静息消耗, 0\)/)).toBeVisible();
+  await dialog.getByText("个人静息消耗参考", { exact: true }).click();
+  await expect(dialog.getByText(/6\.25 × 身高 − 5 × 年龄/)).toBeVisible();
   await expect(dialog.getByText("活动消耗（kcal）", { exact: true })).toBeVisible();
   await expect(dialog.getByText(/max\(MET − 1, 0\)/)).toBeVisible();
   await expect(dialog.getByRole("heading", { name: "跑步机按速度和坡度估算" })).toBeVisible();

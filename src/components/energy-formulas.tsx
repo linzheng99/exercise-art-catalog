@@ -6,6 +6,7 @@ import { betweenSetRestMet, heavyResistanceLoadRatio } from "@/lib/energy";
 
 const formulas = [
   { label: "总消耗（kcal）", expression: "MET × 体重（kg）× 活动分钟 ÷ 60" },
+  { label: "静息消耗（kcal）", expression: "体重（kg）× 同一时段的分钟数 ÷ 60" },
   { label: "活动消耗（kcal）", expression: "max(MET − 1, 0) × 体重（kg）× 活动分钟 ÷ 60" },
 ];
 
@@ -21,7 +22,15 @@ function EnergyFormulas() {
           </div>
         ))}
       </dl>
-      <p>MET 是代谢当量，表示运动时每分钟的消耗约是安静休息时的几倍。网站按所选项目和强度取参考值。活动消耗扣除同一时段约 1 MET 的静息消耗，最低为 0。</p>
+      <p>本网站用标准 1 MET 估算静息消耗，约为每公斤体重每小时 1 kcal。体重 70 kg 时，同一段 30 分钟的静息消耗约为 35 kcal。</p>
+      <p>活动消耗 = max(总消耗 − 同时段的静息消耗, 0)。MET 表示单位时间内的消耗约是安静休息时的几倍，按所选项目和强度取参考值。</p>
+      <details className="rounded-lg border border-border px-3 py-2">
+        <summary className="cursor-pointer font-medium text-foreground">个人静息消耗参考</summary>
+        <p className="mt-2">Mifflin–St Jeor 公式使用体重（kg）、身高（cm）、年龄（岁）和性别估算成人的每日静息消耗。</p>
+        <p className="mt-1 text-highlight">每日静息消耗（kcal）≈ 10 × 体重 + 6.25 × 身高 − 5 × 年龄 + 性别常数</p>
+        <p className="mt-1">男性常数为 +5，女性为 −161。将每日静息消耗乘以时段分钟数再除以 1440，即可换算到该时段。</p>
+        <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" rel="noreferrer" className="text-xs text-highlight underline">Mifflin 等，1990</a>
+      </details>
       <h3 className="pt-2 font-semibold text-foreground">跑步机按速度和坡度估算</h3>
       <ul className="list-disc space-y-1 ps-5">
         <li className="text-highlight">走路：{treadmillFormula("walk")}</li>
@@ -48,6 +57,7 @@ function EnergyFormulas() {
         <li>动作分钟 = 组数 × 每组次数 × 每次动作秒数 ÷ 60。计时动作使用每组动作秒数。</li>
         <li>休息分钟 = (组数 − 1) × 组间休息秒数 ÷ 60。</li>
         <li className="text-highlight">总消耗 ≈ 体重（kg）× (动作 MET × 动作分钟 + {betweenSetRestMet} × 休息分钟) ÷ 60。</li>
+        <li>静息消耗 ≈ 体重（kg）× (动作分钟 + 休息分钟) ÷ 60。</li>
       </ul>
       <p>活动消耗从总消耗扣除动作与休息时段的静息消耗。组间休息以安静站立近似。通用 MET 可能低估短组的无氧消耗，最后一组结束后的恢复也独立于这段计时。</p>
       <h3 className="pt-2 font-semibold text-foreground">按相对负重选择强度</h3>
