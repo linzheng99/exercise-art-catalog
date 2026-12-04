@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { powerReferences, treadmillFormula, treadmillGaits, treadmillMaxGrade, treadmillRestingOxygen, treadmillSource } from "@/lib/cardio-energy";
+import { powerReferences, treadmillFormula, treadmillGaits, treadmillRestingOxygen, treadmillSource } from "@/lib/cardio-energy";
 import { betweenSetRestMet, heavyResistanceLoadRatio } from "@/lib/energy";
 
 const formulas = [
@@ -35,10 +35,10 @@ function EnergyFormulas() {
       <ul className="list-disc space-y-1 ps-5">
         <li className="text-highlight">走路：{treadmillFormula("walk")}</li>
         <li className="text-highlight">跑步：{treadmillFormula("run")}</li>
-        <li>S = 速度（km/h）× 1000 ÷ 60。G = 坡度（%）÷ 100，例如 6% 用 0.06。</li>
+        <li>S = 速度（km/h）× 1000 ÷ 60。G = 坡度（%）÷ 100，例如 18% 用 0.18。</li>
         <li>VO₂ 单位为 mL/kg/min。MET = VO₂ ÷ {treadmillRestingOxygen}，代入上方热量公式。每段单独计算，最后相加并取整。</li>
       </ul>
-      <p>本站支持走路 {treadmillGaits.walk.minSpeed}–{treadmillGaits.walk.maxSpeed} km/h、跑步 {treadmillGaits.run.minSpeed}–{treadmillGaits.run.maxSpeed} km/h 和坡度 0–{treadmillMaxGrade}%。适用于不借力握扶手、速度和坡度较稳定的阶段。</p>
+      <p>本站支持走路 {treadmillGaits.walk.minSpeed}–{treadmillGaits.walk.maxSpeed} km/h、跑步 {treadmillGaits.run.minSpeed}–{treadmillGaits.run.maxSpeed} km/h。平坡填 0%，上坡按设备读数填。适用于不借力握扶手、速度和坡度较稳定的阶段。陡坡结果仅作粗估。</p>
       <a href={treadmillSource} rel="noreferrer" className="text-xs text-highlight underline">ACSM 公式与跑步机步行研究</a>
       <h3 className="pt-2 font-semibold text-foreground">固定式单车和划船机按功率估算</h3>
       <p>平均功率按整数 W 匹配器械的参考档，将该档的 MET 代入上方公式。固定式单车从 25 W 开始。资料档位有空缺时，取最近一档，等距时取较低一档。</p>

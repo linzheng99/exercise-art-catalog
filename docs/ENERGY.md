@@ -26,7 +26,7 @@ t 分钟静息消耗（kcal） ≈ 每日静息消耗 × t ÷ 1440
 
 ### 跑步机按速度和坡度估算
 
-有设备读数时，选择「按设备数据估算」，按段填写走路或跑步、速度（km/h）、坡度（%）和实际持续时间。`S` 是速度换成 m/min，`G` 是坡度的小数写法，例如 6% 为 0.06。`VO₂` 的单位为 mL/kg/min。
+有设备读数时，选择「按设备数据估算」，按段填写走路或跑步、速度（km/h）、坡度（%）和实际持续时间。`S` 是速度换成 m/min，`G` 是坡度的小数写法，例如 18% 为 0.18。`VO₂` 的单位为 mL/kg/min。
 
 ```text
 S = 速度（km/h） × 1000 ÷ 60
@@ -36,7 +36,7 @@ G = 坡度（%） ÷ 100
 MET = VO₂ ÷ 3.5
 ```
 
-将每段的 MET 代入上方公式，分别加总所有时段的总消耗和活动消耗，最后取整。本站支持走路 3–6 km/h、跑步 8.1–20 km/h、坡度 0–15%。适用于速度和坡度稳定、扶手未用来借力的阶段。坡度未知或超出支持范围时，可以选择「快速估算」。[ACSM 运动测试指南](https://www.wolterskluwer.com/en/know/acsm/guidelines-for-exercise-testing-and-prescription) · [跑步机步行方程研究](https://pmc.ncbi.nlm.nih.gov/articles/PMC7896743/) · [扶手支撑与耗氧量研究](https://pubmed.ncbi.nlm.nih.gov/17135860/)
+将每段的 MET 代入上方公式，分别加总所有时段的总消耗和活动消耗，最后取整。本站支持走路 3–6 km/h、跑步 8.1–20 km/h。平坡填 0%，上坡按设备的百分比读数填写。适用于速度和坡度稳定、扶手未用来借力的阶段。陡坡结果仅作粗估。下坡、坡度未知或速度超出范围时，可使用「快速估算」。[ACSM 运动测试指南](https://www.wolterskluwer.com/en/know/acsm/guidelines-for-exercise-testing-and-prescription) · [陡坡步行方程评估](https://pubmed.ncbi.nlm.nih.gov/32656608/) · [扶手支撑与耗氧量研究](https://pubmed.ncbi.nlm.nih.gov/17135860/)
 
 ### 固定式单车和划船机按功率估算
 

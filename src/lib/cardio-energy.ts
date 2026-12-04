@@ -5,7 +5,6 @@ export const treadmillGaits = {
   walk: { label: "走路", minSpeed: 3, maxSpeed: 6, horizontal: 0.1, vertical: 1.8 },
   run: { label: "跑步", minSpeed: 8.1, maxSpeed: 20, horizontal: 0.2, vertical: 0.9 },
 } as const;
-export const treadmillMaxGrade = 15;
 export const treadmillSource = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7896743/";
 export const treadmillRestingOxygen = 3.5;
 
@@ -17,11 +16,11 @@ export function treadmillFormula(gait: TreadmillGait) {
 export function treadmillMet(gait: TreadmillGait, speed: number, grade: number) {
   const { minSpeed, maxSpeed, horizontal, vertical } = treadmillGaits[gait];
   if (!Number.isFinite(speed) || speed < minSpeed || speed > maxSpeed) return undefined;
-  if (!Number.isFinite(grade) || grade < 0 || grade > treadmillMaxGrade) return undefined;
+  if (!Number.isFinite(grade) || grade < 0) return undefined;
 
   const metersPerMinute = speed * 1000 / 60;
   const oxygen = treadmillRestingOxygen + horizontal * metersPerMinute + vertical * metersPerMinute * (grade / 100);
-  return oxygen / treadmillRestingOxygen;
+  return Number.isFinite(oxygen) ? oxygen / treadmillRestingOxygen : undefined;
 }
 
 interface PowerBand {

@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { EnergyResults } from "@/components/energy-results";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { isPowerEnergyModel, matchPowerBand, powerReferences, treadmillGaits, treadmillMaxGrade, treadmillMet, treadmillSource } from "@/lib/cardio-energy";
+import { isPowerEnergyModel, matchPowerBand, powerReferences, treadmillGaits, treadmillMet, treadmillSource } from "@/lib/cardio-energy";
 import type { CardioEnergyModel, PowerEnergyModel, TreadmillGait } from "@/lib/cardio-energy";
 import { estimateEnergy, estimateSegmentedEnergy } from "@/lib/energy";
 import { minEnergyInput } from "@/stores/energy-store";
@@ -63,12 +63,12 @@ function TreadmillEstimate({ gait, weight, initialDuration }: { gait: TreadmillG
                     onChange={(event) => updateSegment(segment.id, { speed: event.currentTarget.value })} />
                 </label>
                 <label className={field}>坡度（%）
-                  <Input type="number" min={0} max={treadmillMaxGrade} step="any" inputMode="decimal" value={segment.grade}
+                  <Input type="number" min={0} step="any" inputMode="decimal" value={segment.grade}
                     onChange={(event) => updateSegment(segment.id, { grade: event.currentTarget.value })} />
                 </label>
               </div>
               <p className={note}>
-                {limits.label}支持 {limits.minSpeed}–{limits.maxSpeed} km/h，坡度 0–{treadmillMaxGrade}%。{invalidReading && "当前读数超出范围，可改用快速估算。"}
+                {limits.label}支持 {limits.minSpeed}–{limits.maxSpeed} km/h。平坡填 0%，上坡按设备读数填。{invalidReading && "当前读数超出范围，可改用快速估算。"}
               </p>
               {segments.length > 1 && (
                 <Button type="button" variant="ghost" size="sm" className="justify-self-end" aria-label={`移除第 ${index + 1} 段`}
@@ -80,9 +80,9 @@ function TreadmillEstimate({ gait, weight, initialDuration }: { gait: TreadmillG
         <Button type="button" variant="surface" size="sm" className="justify-self-start" onClick={addSegment}>添加一段</Button>
       </div>
       <EnergyResults energy={energy}>
-        {!energy && <p className={`col-span-2 ${note}`}>填入体重和各段的时长、速度、坡度后即可估算。平坡请填 0%。</p>}
+        {!energy && <p className={`col-span-2 ${note}`}>填入体重和各段的时长、速度、坡度后即可估算。</p>}
       </EnergyResults>
-      <p className={note}>适用于不借力握扶手、速度和坡度较稳定的阶段。分段时长只用于本次估算。</p>
+      <p className={note}>适用于不借力握扶手、速度和坡度较稳定的阶段。陡坡结果仅作粗估。分段时长只用于本次估算。</p>
       <a href={treadmillSource} rel="noreferrer" className={sourceLink}>跑步机估算依据</a>
     </>
   );

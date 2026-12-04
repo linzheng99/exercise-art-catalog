@@ -555,6 +555,10 @@ test("accepts speed and grade by treadmill segment with a quick estimate fallbac
   await expect(result).toContainText("约 118 kcal");
   await grade.fill("6");
   await expect(result).toContainText("约 208 kcal");
+  await grade.fill("18");
+  await expect(result).toContainText("约 388 kcal");
+  await grade.fill("18.5");
+  await expect(result).toContainText("约 396 kcal");
   await grade.fill("-1");
   await expect(first).toContainText("超出范围");
   await expect(result).not.toContainText("kcal");

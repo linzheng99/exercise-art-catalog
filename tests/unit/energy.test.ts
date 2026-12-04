@@ -32,6 +32,8 @@ it("uses speed, grade and gait for treadmill intervals and rounds their sum once
   const uphill = treadmillMet("walk", 5, 6);
   expect(estimateEnergy(flat!, 70, 30)).toEqual({ total: 118, active: 83 });
   expect(estimateEnergy(uphill!, 70, 30)).toEqual({ total: 208, active: 173 });
+  expect(estimateEnergy(treadmillMet("walk", 5, 18)!, 70, 30)).toEqual({ total: 388, active: 353 });
+  expect(estimateEnergy(treadmillMet("walk", 5, 18.5)!, 70, 30)).toEqual({ total: 396, active: 361 });
   const intervals = [{ met: uphill, minutes: 10 }, { met: treadmillMet("run", 9, 0), minutes: 10 }];
   expect(estimateSegmentedEnergy(70, intervals)).toEqual({ total: 181, active: 158 });
   expect(estimateSegmentedEnergy(70, [...intervals, { met: flat, minutes: NaN }])).toBeUndefined();
