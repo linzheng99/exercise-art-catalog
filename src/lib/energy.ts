@@ -26,6 +26,18 @@ export function estimateEnergy(met: number, weight: number, minutes: number) {
   return energyFromMetMinutes(met * minutes, weight, minutes);
 }
 
+export function estimateSegmentedEnergy(weight: number, segments: readonly { met?: number; minutes: number }[]) {
+  if (!Number.isFinite(weight) || weight <= 0 || !segments.length) return undefined;
+  let metMinutes = 0;
+  let durationMinutes = 0;
+  for (const { met, minutes } of segments) {
+    if (met === undefined || !Number.isFinite(met) || met <= 0 || !Number.isFinite(minutes) || minutes <= 0) return undefined;
+    metMinutes += met * minutes;
+    durationMinutes += minutes;
+  }
+  return energyFromMetMinutes(metMinutes, weight, durationMinutes);
+}
+
 export function estimateSetEnergy(met: number, weight: number, sets: number, workSecondsPerSet: number, restSecondsPerSet: number) {
   if (![met, weight, workSecondsPerSet].every((value) => Number.isFinite(value) && value > 0)) return undefined;
   if (!Number.isSafeInteger(sets) || sets < 1 || !Number.isFinite(restSecondsPerSet) || restSecondsPerSet < 0) return undefined;

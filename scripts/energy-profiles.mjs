@@ -26,8 +26,8 @@ const exerciseProfiles = new Map([
     profile('01016', 7, '中等用力骑行', 'bicycling'),
   ]],
   ['fedb-bicycling-stationary', [
-    profile('01214', 4, '50 瓦', 'bicycling'),
-    profile('01220', 6, '90–100 瓦', 'bicycling'),
+    profile('01214', 4, '轻松骑行 · 50 瓦参考', 'bicycling'),
+    profile('01220', 6, '中等至较高强度 · 90–100 瓦参考', 'bicycling'),
   ]],
   ['fedb-elliptical-trainer', [
     profile('02048', 5, '中等用力'),
@@ -109,11 +109,22 @@ function categoryProfiles(item) {
   return unloadedEquipment.has(item.equipment) ? bodyweight : strengthTraining;
 }
 
+const deviceEnergyModels = new Map([
+  ['fedb-walking-treadmill', 'treadmill-walk'],
+  ['fedb-jogging-treadmill', 'treadmill-run'],
+  ['fedb-running-treadmill', 'treadmill-run'],
+  ['fedb-bicycling-stationary', 'cycle-power'],
+  ['fedb-recumbent-bike', 'cycle-power'],
+  ['fedb-rowing-stationary', 'row-power'],
+]);
+
 export function withEnergyProfiles(item) {
   const matched = exerciseProfiles.get(item.id);
+  const model = deviceEnergyModels.get(item.id);
   return {
     ...item,
     energy_profiles: matched ?? categoryProfiles(item),
     energy_estimation_basis: matched ? 'activity_match' : 'category_proxy',
+    ...(model && { energy_model: model }),
   };
 }

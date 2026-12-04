@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { estimateEnergy, estimateSetEnergy } from "../../src/lib/energy";
+import { matchPowerBand, treadmillMet } from "../../src/lib/cardio-energy";
+import { estimateEnergy, estimateSegmentedEnergy, estimateSetEnergy } from "../../src/lib/energy";
 
 it("estimates total and active energy from MET, body weight and minutes", () => {
   expect(estimateEnergy(5.8, 70, 30)).toEqual({ total: 203, active: 168 });
@@ -24,4 +25,27 @@ it("rejects incomplete or invalid resistance training inputs", () => {
   expect(estimateSetEnergy(3.5, 75, 3, 0, 90)).toBeUndefined();
   expect(estimateSetEnergy(3.5, 75, 3, 48, -1)).toBeUndefined();
   expect(estimateSetEnergy(3.5, 75, 3, 48, NaN)).toBeUndefined();
+});
+
+it("uses speed, grade and gait for treadmill intervals and rounds their sum once", () => {
+  const flat = treadmillMet("walk", 5, 0);
+  const uphill = treadmillMet("walk", 5, 6);
+  expect(estimateEnergy(flat!, 70, 30)).toEqual({ total: 118, active: 83 });
+  expect(estimateEnergy(uphill!, 70, 30)).toEqual({ total: 208, active: 173 });
+  const intervals = [{ met: uphill, minutes: 10 }, { met: treadmillMet("run", 9, 0), minutes: 10 }];
+  expect(estimateSegmentedEnergy(70, intervals)).toEqual({ total: 181, active: 158 });
+  expect(estimateSegmentedEnergy(70, [...intervals, { met: flat, minutes: NaN }])).toBeUndefined();
+  expect(treadmillMet("walk", 5, NaN)).toBeUndefined();
+  expect(treadmillMet("walk", 5, -1)).toBeUndefined();
+  expect(treadmillMet("run", 7, 0)).toBeUndefined();
+});
+
+it("chooses power bands by device and reports gaps in the published references", () => {
+  expect(matchPowerBand("cycle-power", 100)?.band.met).toBe(6);
+  expect(matchPowerBand("row-power", 100)?.band.met).toBe(7.5);
+  expect(matchPowerBand("row-power", 199.6)?.band.met).toBe(14);
+  expect(matchPowerBand("cycle-power", 260)).toMatchObject({ band: { code: "01240" }, approximate: true });
+  expect(matchPowerBand("cycle-power", 261)).toMatchObject({ band: { code: "01244" }, approximate: true });
+  expect(matchPowerBand("cycle-power", 10)).toBeUndefined();
+  expect(matchPowerBand("row-power", 0)).toBeUndefined();
 });

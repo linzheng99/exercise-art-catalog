@@ -13,6 +13,26 @@
 
 总消耗涵盖同一时段的静息能量。以 70 kg 成人慢速自由泳 30 分钟为例，5.8 MET 对应总消耗约 203 kcal，额外活动消耗约 168 kcal。[自由泳强度记录 18240](https://pacompendium.com/water-activities/)
 
+### 跑步机按速度和坡度估算
+
+有设备读数时，选择「按设备数据估算」，按段填写走路或跑步、速度（km/h）、坡度（%）和实际持续时间。`S` 是速度换成 m/min，`G` 是坡度的小数写法，例如 6% 为 0.06。`VO₂` 的单位为 mL/kg/min。
+
+```text
+S = 速度（km/h） × 1000 ÷ 60
+G = 坡度（%） ÷ 100
+走路 VO₂ = 3.5 + 0.1 × S + 1.8 × S × G
+跑步 VO₂ = 3.5 + 0.2 × S + 0.9 × S × G
+MET = VO₂ ÷ 3.5
+```
+
+将每段的 MET 代入上方公式，分别加总所有时段的总消耗和活动消耗，最后取整。本站支持走路 3–6 km/h、跑步 8.1–20 km/h、坡度 0–15%。适用于速度和坡度稳定、扶手未用来借力的阶段。坡度未知或超出支持范围时，可以选择「快速估算」。[ACSM 运动测试指南](https://www.wolterskluwer.com/en/know/acsm/guidelines-for-exercise-testing-and-prescription) · [跑步机步行方程研究](https://pmc.ncbi.nlm.nih.gov/articles/PMC7896743/) · [扶手支撑与耗氧量研究](https://pubmed.ncbi.nlm.nih.gov/17135860/)
+
+### 固定式单车和划船机按功率估算
+
+输入设备记录的平均功率（W）、体重和实际运动时长。将功率四舍五入到整数 W，按对应器械查表选出 MET，再代入上方计时热量公式。固定式单车支持 25 W 及以上。若参考表缺少输入所在区间，取最近一档，等距时取较低一档。页面会标出取用的功率档。[固定式单车功率条目](https://pacompendium.com/bicycling/) · [划船机功率条目](https://pacompendium.com/conditioning-exercise/)
+
+例如 100 W 在固定式单车对应 6 MET，在划船机对应 7.5 MET。体重 70 kg、运动 30 分钟时，估算总消耗分别为 210 kcal 和 263 kcal，额外活动消耗分别为 175 kcal 和 228 kcal。完整功率对照表在页眉「热量公式」弹窗中。
+
 ### 力量训练按组估算
 
 ```text
@@ -42,12 +62,13 @@
 | 身高、年龄、性别 | 可用于估计个人静息代谢及校正 MET。当前网站使用标准 MET。 |
 | 心率 | 可供独立的心率模型使用。Keytel 等在次最大运动中研究了由运动心率、体重、年龄、性别及体能等预测能耗的方程。连续跑步或骑行与力量训练、短间歇的心率反应不同，预测需要与运动场景匹配。 |
 
-体重和按时长估算的活动时长初始为 70 kg 和 30 分钟，修改后的有效值保存在当前浏览器，由所有动作和运动项目共用。按组估算使用本次动作的组数、次数与节奏，按时长估算使用实际做动作的累计时间。[MET 校正说明](https://pacompendium.com/corrected-mets/) · [Keytel 等，2005](https://pubmed.ncbi.nlm.nih.gov/15966347/)
+体重和按时长估算的活动时长初始为 70 kg 和 30 分钟，修改后的有效值保存在当前浏览器，由所有动作和运动项目共用。按组估算使用本次动作的组数、次数与节奏。跑步机第一段的时长从全局默认值带入，调整分段时长仅用于本次估算。[MET 校正说明](https://pacompendium.com/corrected-mets/) · [Keytel 等，2005](https://pubmed.ncbi.nlm.nih.gov/15966347/)
 
 ## 数据对应关系
 
 - **匹配的 MET 参考**用于有可对应的来源强度和动作条件的记录。运动项目和部分图鉴动作采用这一标注。
 - **同类活动估算**根据动作类型、器械和姿势选择相近活动的 MET，用于图鉴中缺乏直接对应记录的动作。深蹲、拉伸、爆发力、等长支撑、跑步机、器械抗阻和其他训练的参考条件可以不同。结果是估计量，实际消耗会受个体代谢、技术、强度和训练环境影响。
 - 动作完整 JSON 中的 `energy_profiles` 提供可用强度、MET 值、来源条目编号与链接，`energy_estimation_basis` 标注 `activity_match` 或 `category_proxy`。运动项目公开在 `activities.json`。
+- 支持设备读数的动作额外返回 `energy_model`。`treadmill-walk` 和 `treadmill-run` 表示跑步机公式及默认步态，`cycle-power` 和 `row-power` 表示按器械功率查表。这个字段随完整动作数据发布。
 
 实验测量可采用间接量热法。Weir 公式在省略尿氮项时为 `kcal/分钟 ≈ 3.941 × VO₂ + 1.106 × VCO₂`，两个气体量均以 L/min 计，分别代表氧气摄取和二氧化碳产生。网站使用标准 MET 的快估方法。[Weir，1949](https://physoc.onlinelibrary.wiley.com/doi/10.1113/jphysiol.1949.sp004363)

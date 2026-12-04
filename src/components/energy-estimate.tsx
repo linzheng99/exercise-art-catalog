@@ -1,5 +1,9 @@
 import { useState } from "react";
+import { CardioEnergyEstimate } from "@/components/cardio-energy-estimate";
+import { EnergyResults } from "@/components/energy-results";
 import { Input } from "@/components/ui/input";
+import { isPowerEnergyModel } from "@/lib/cardio-energy";
+import type { CardioEnergyModel } from "@/lib/cardio-energy";
 import type { ExerciseTrainingVolume } from "@/lib/catalog";
 import { estimateEnergy, estimateSetEnergy, heavyResistanceLoadRatio, resistanceLoadRatio } from "@/lib/energy";
 import type { EnergyEstimationBasis, EnergyProfile } from "@/lib/energy";
@@ -28,11 +32,6 @@ function initialSets(timedSets: boolean, volume?: ExerciseTrainingVolume) {
 const timeFormat = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 1 });
 const percentFormat = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
 
-function formatKcal(estimate?: number, upper?: number) {
-  if (estimate === undefined) return "—";
-  return upper !== undefined && upper !== estimate ? `约 ${estimate}–${upper} kcal` : `约 ${estimate} kcal`;
-}
-
 function BenchPressStudy() {
   return (
     <div className="grid gap-2 rounded-lg bg-muted p-3 text-sm">
@@ -45,19 +44,23 @@ function BenchPressStudy() {
   );
 }
 
-export function EnergyEstimate({ profiles, basis = "activity_match", resistance, showBenchPressStudy = false }: {
+export function EnergyEstimate({ profiles, basis = "activity_match", resistance, showBenchPressStudy = false, model }: {
   profiles: readonly EnergyProfile[];
   basis?: EnergyEstimationBasis;
   resistance?: { timedSets: boolean; volume?: ExerciseTrainingVolume };
   showBenchPressStudy?: boolean;
+  model?: CardioEnergyModel;
 }) {
   const [code, setCode] = useState("");
   const [drafts, setDrafts] = useState<Partial<Record<EnergyInput, string>>>({});
   const [mode, setMode] = useState(showBenchPressStudy ? "study" : resistance ? "sets" : "time");
+  const [openedDevice, setOpenedDevice] = useState(false);
   const [setInputs, setSetInputs] = useState(() => initialSets(resistance?.timedSets ?? false, resistance?.volume));
   const preferences = useEnergyStore();
   const study = mode === "study";
   const bySets = mode === "sets";
+  const byDevice = mode === "device" && model !== undefined;
+  const byTreadmill = byDevice && !isPowerEnergyModel(model);
   const timedSets = resistance?.timedSets;
   const load = setInputs.load === "" ? NaN : Number(setInputs.load);
   const oneRepMax = setInputs.oneRepMax === "" ? NaN : Number(setInputs.oneRepMax);
@@ -85,7 +88,8 @@ export function EnergyEstimate({ profiles, basis = "activity_match", resistance,
   const upperEnergy = rangeProfile && setEnergy
     ? estimateSetEnergy(rangeProfile.met, weight, sets, workSecondsPerSet, rest)
     : undefined;
-  const energy = bySets ? setEnergy : estimateEnergy(profile.met, weight, drafts.duration === undefined ? Number(preferences.duration) : NaN);
+  const duration = drafts.duration === undefined ? Number(preferences.duration) : NaN;
+  const energy = bySets ? setEnergy : estimateEnergy(profile.met, weight, duration);
   const loadVolume = sets * reps * load;
   const showLoadVolume = bySets && !timedSets && Number.isSafeInteger(sets) && sets > 0 && validReps && load >= 0 && Number.isFinite(loadVolume);
   const setFields = [
@@ -108,21 +112,26 @@ export function EnergyEstimate({ profiles, basis = "activity_match", resistance,
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h3 className="text-lg font-bold">热量估算</h3>
         {study && <span className="text-xs text-muted-foreground">研究参考</span>}
-        {!study && basis === "category_proxy" && <span className="text-xs text-muted-foreground">同类活动估算</span>}
+        {!study && !byDevice && basis === "category_proxy" && <span className="text-xs text-muted-foreground">同类活动估算</span>}
       </div>
       <div className="grid grid-cols-2 items-end gap-2.5">
-        {resistance && (
-          <label className={study ? `${field} col-span-2` : field}>
+        {(resistance || model) && (
+          <label className={study || byDevice || profiles.length === 1 ? `${field} col-span-2` : field}>
             估算方式
-            <select className={select} value={mode} onChange={(event) => setMode(event.currentTarget.value)}>
+            <select className={select} value={mode} onChange={(event) => {
+              const next = event.currentTarget.value;
+              if (next === "device") setOpenedDevice(true);
+              setMode(next);
+            }}>
               {showBenchPressStudy && <option value="study">卧推研究参考</option>}
-              <option value="sets">按训练组粗估</option>
-              <option value="time">按动作时长估算</option>
+              {resistance && <option value="sets">按训练组粗估</option>}
+              <option value="time">{model ? "快速估算" : "按动作时长估算"}</option>
+              {model && <option value="device">按设备数据估算</option>}
             </select>
           </label>
         )}
-        {!study && (profiles.length > 1 ? (
-          <label className={resistance ? field : `${field} col-span-2`}>
+        {!study && !byDevice && (profiles.length > 1 ? (
+          <label className={resistance || model ? field : `${field} col-span-2`}>
             活动强度
             <select className={select} value={automatic ? "" : profile.code} onChange={(event) => setCode(event.currentTarget.value)}>
               {allowLoadEstimate && <option value="">根据负重估算</option>}
@@ -134,7 +143,7 @@ export function EnergyEstimate({ profiles, basis = "activity_match", resistance,
       {study ? <BenchPressStudy /> : (
         <>
           <div className="grid grid-cols-2 gap-2.5">
-            {(bySets ? inputs.slice(0, 1) : inputs).map(({ name, label }) => (
+            {(bySets || byTreadmill ? inputs.slice(0, 1) : inputs).map(({ name, label }) => (
               <label key={name} className={field}>{label}
                 <Input type="number" min={minEnergyInput} step="any" inputMode="decimal" value={drafts[name] ?? preferences[name]}
                   onChange={(event) => changeInput(name, event.currentTarget.value)}
@@ -152,25 +161,32 @@ export function EnergyEstimate({ profiles, basis = "activity_match", resistance,
               </label>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-2.5 rounded-lg bg-muted p-3" role="status">
-            <div><p className="text-xs text-muted-foreground">运动额外消耗</p><p className="text-lg font-bold text-highlight">{formatKcal(energy?.active, upperEnergy?.active)}</p></div>
-            <div><p className="text-xs text-muted-foreground">总消耗（含静息）</p><p className="text-lg font-bold">{formatKcal(energy?.total, upperEnergy?.total)}</p></div>
-            {setEnergy && <p className="col-span-2 text-xs text-muted-foreground">动作 {timeFormat.format(setEnergy.workMinutes)} 分钟 · 组间休息 {timeFormat.format(setEnergy.restMinutes)} 分钟</p>}
-            {automatic && (loadRatio === undefined
-              ? <p className="col-span-2 text-xs text-muted-foreground">{oneRepMax < load
-                ? "单次最大重量应至少等于本次负重。"
-                : "填写本次负重和已知的同动作单次最大重量，可按相对负重选档。"}</p>
-              : <p className="col-span-2 text-xs text-muted-foreground">相对负重约 {percentFormat.format(loadRatio)} · {profile.label}</p>)}
-            {showLoadVolume && <p className="col-span-2 text-xs text-muted-foreground">累计负重 {timeFormat.format(loadVolume)} kg</p>}
-            {resistance && <p className="col-span-2 text-xs text-muted-foreground">以上为所填时段的粗估。短组的估算可能偏低，最后一组做完后的恢复未计入。</p>}
-          </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {bySets ? "体重会同步到其他动作和项目。" : "修改体重或时长会更新此浏览器中所有动作和项目的默认值。"}
-            {bySets && "组间按安静站立粗估。"}
-            {automatic && "可根据每组实际用力程度手动选择强度。"}
-            {!bySets && resistance && "请填实际做动作的时间。"}
-            {" "}<a href={profile.source} rel="noreferrer" className="text-highlight underline">估算依据</a>
-          </p>
+          {openedDevice && model && (
+            <div className={byDevice ? "contents" : "hidden"}>
+              <CardioEnergyEstimate model={model} weight={weight} duration={duration} initialDuration={preferences.duration} />
+            </div>
+          )}
+          {!byDevice && (
+            <>
+              <EnergyResults energy={energy} upperEnergy={upperEnergy}>
+                {setEnergy && <p className="col-span-2 text-xs text-muted-foreground">动作 {timeFormat.format(setEnergy.workMinutes)} 分钟 · 组间休息 {timeFormat.format(setEnergy.restMinutes)} 分钟</p>}
+                {automatic && (loadRatio === undefined
+                  ? <p className="col-span-2 text-xs text-muted-foreground">{oneRepMax < load
+                    ? "单次最大重量应至少等于本次负重。"
+                    : "填写本次负重和已知的同动作单次最大重量，可按相对负重选档。"}</p>
+                  : <p className="col-span-2 text-xs text-muted-foreground">相对负重约 {percentFormat.format(loadRatio)} · {profile.label}</p>)}
+                {showLoadVolume && <p className="col-span-2 text-xs text-muted-foreground">累计负重 {timeFormat.format(loadVolume)} kg</p>}
+                {resistance && <p className="col-span-2 text-xs text-muted-foreground">以上为所填时段的粗估。短组的估算可能偏低，最后一组做完后的恢复未计入。</p>}
+              </EnergyResults>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {bySets ? "体重会同步到其他动作和项目。" : "修改体重或时长会更新此浏览器中所有动作和项目的默认值。"}
+                {bySets && "组间按安静站立粗估。"}
+                {automatic && "可根据每组实际用力程度手动选择强度。"}
+                {!bySets && resistance && "请填实际做动作的时间。"}
+                {" "}<a href={profile.source} rel="noreferrer" className="text-highlight underline">估算依据</a>
+              </p>
+            </>
+          )}
         </>
       )}
     </section>

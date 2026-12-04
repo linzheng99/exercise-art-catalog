@@ -1,3 +1,4 @@
+import type { CardioEnergyModel } from "./cardio-energy";
 import type { EnergyEstimationBasis, EnergyProfile } from "./energy";
 
 export interface ExerciseSource {
@@ -37,6 +38,7 @@ export interface Exercise {
   training_volume?: ExerciseTrainingVolume;
   energy_profiles?: EnergyProfile[];
   energy_estimation_basis?: EnergyEstimationBasis;
+  energy_model?: CardioEnergyModel;
   artwork: string | null;
   animation: string | null;
   animation_formats?: { gif: AnimationFile; webp?: AnimationFile };

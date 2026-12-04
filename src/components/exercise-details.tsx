@@ -165,7 +165,7 @@ function ExerciseContent({ item, browse, steps, stepsLanguage }: {
         )}
         {item.energy_profiles?.length ? (
           <div className="my-4">
-            <EnergyEstimate key={item.id} profiles={item.energy_profiles} basis={item.energy_estimation_basis}
+            <EnergyEstimate key={item.id} profiles={item.energy_profiles} basis={item.energy_estimation_basis} model={item.energy_model}
               showBenchPressStudy={flatBenchPressIDs.has(item.id)}
               resistance={!type ? {
                 timedSets: item.movement_type === "等长支撑" || item.training_volume?.kind === "hold" || item.training_volume?.kind === "rounds",

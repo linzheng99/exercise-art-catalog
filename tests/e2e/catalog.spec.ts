@@ -403,6 +403,10 @@ test("opens the heat formulas to the right of data integration", async ({ page }
   await expect(dialog.getByText("总消耗（kcal）", { exact: true })).toBeVisible();
   await expect(dialog.getByText("活动消耗（kcal）", { exact: true })).toBeVisible();
   await expect(dialog.getByText(/max\(MET − 1, 0\)/)).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "跑步机按速度和坡度估算" })).toBeVisible();
+  await expect(dialog.getByText(/VO₂ = 3\.5 \+ 0\.2 × S \+ 0\.9 × S × G/)).toBeVisible();
+  await dialog.getByText("划船机功率对照表", { exact: true }).click();
+  await expect(dialog.getByRole("cell", { name: "02073" })).toBeVisible();
   await expect(dialog.getByRole("heading", { name: "力量训练按组估算" })).toBeVisible();
   await expect(dialog.getByRole("heading", { name: "按相对负重选择强度" })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -528,6 +532,61 @@ test("all exercises have an estimate with a traceable basis", async ({ page, req
   await page.goto("./catalog/?exercise=forearm-plank");
   await expect(calculator.getByRole("spinbutton", { name: "每组动作时长（秒）" })).toBeVisible();
   await expect(calculator.getByRole("spinbutton", { name: "每组次数" })).toHaveCount(0);
+});
+
+test("accepts speed and grade by treadmill segment with a quick estimate fallback", async ({ page }) => {
+  await page.goto("./catalog/?exercise=fedb-walking-treadmill");
+  const calculator = page.getByRole("dialog").getByRole("region", { name: "热量估算" });
+  const method = calculator.getByRole("combobox", { name: "估算方式" });
+  await expect(method).toHaveValue("time");
+  await expect(calculator.getByRole("spinbutton", { name: "坡度（%）" })).toHaveCount(0);
+  await method.selectOption("device");
+  const first = calculator.getByRole("group", { name: "第 1 段" });
+  const result = calculator.getByRole("status");
+  await first.getByRole("spinbutton", { name: "速度（km/h）" }).fill("5");
+  await expect(result).not.toContainText("kcal");
+  const grade = first.getByRole("spinbutton", { name: "坡度（%）" });
+  await grade.fill("0");
+  await expect(result).toContainText("约 118 kcal");
+  await grade.fill("6");
+  await expect(result).toContainText("约 208 kcal");
+  await grade.fill("-1");
+  await expect(first).toContainText("超出范围");
+  await expect(result).not.toContainText("kcal");
+  await grade.fill("6");
+
+  await first.getByRole("spinbutton", { name: "这段时长（分钟）" }).fill("10");
+  await calculator.getByRole("button", { name: "添加一段" }).click();
+  const second = calculator.getByRole("group", { name: "第 2 段" });
+  await second.getByRole("combobox", { name: "运动方式" }).selectOption("run");
+  await second.getByRole("spinbutton", { name: "速度（km/h）" }).fill("9");
+  await second.getByRole("spinbutton", { name: "坡度（%）" }).fill("0");
+  await second.getByRole("spinbutton", { name: "这段时长（分钟）" }).fill("10");
+  await expect(result).toContainText("约 181 kcal");
+  await expect(result).toContainText("约 158 kcal");
+  await method.selectOption("time");
+  await expect(calculator.getByRole("spinbutton", { name: "活动时长（分钟）" })).toHaveValue("30");
+  await method.selectOption("device");
+  await expect(result).toContainText("约 181 kcal");
+});
+
+test("estimates cycling and rowing from their respective power bands", async ({ page }) => {
+  const cases = [
+    { id: "fedb-bicycling-stationary", result: 210, active: 175, band: "90–100" },
+    { id: "fedb-rowing-stationary", result: 263, active: 228, band: "100–149" },
+  ];
+  for (const activity of cases) {
+    await page.goto(`./catalog/?exercise=${activity.id}`);
+    const calculator = page.getByRole("dialog").getByRole("region", { name: "热量估算" });
+    await calculator.getByRole("combobox", { name: "估算方式" }).selectOption("device");
+    await expect(calculator.getByRole("spinbutton", { name: "坡度（%）" })).toHaveCount(0);
+    await calculator.getByRole("spinbutton", { name: "平均功率（W）" }).fill("100");
+    const result = calculator.getByRole("status");
+    await expect(result).toContainText(`约 ${activity.result} kcal`);
+    await expect(result).toContainText(`约 ${activity.active} kcal`);
+    await expect(result).toContainText(`参考功率档：${activity.band} W`);
+    await expect(calculator).not.toContainText(/\bMET\b/);
+  }
 });
 
 test("uses relative load to recalculate calories and shows a range without a valid maximum", async ({ page }) => {

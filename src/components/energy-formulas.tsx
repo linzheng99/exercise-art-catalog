@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { powerReferences, treadmillFormula, treadmillGaits, treadmillMaxGrade, treadmillRestingOxygen, treadmillSource } from "@/lib/cardio-energy";
 import { betweenSetRestMet, heavyResistanceLoadRatio } from "@/lib/energy";
 
 const formulas = [
@@ -21,6 +22,27 @@ function EnergyFormulas() {
         ))}
       </dl>
       <p>MET 是代谢当量，表示运动时每分钟的消耗约是安静休息时的几倍。网站按所选项目和强度取参考值。活动消耗扣除同一时段约 1 MET 的静息消耗，最低为 0。</p>
+      <h3 className="pt-2 font-semibold text-foreground">跑步机按速度和坡度估算</h3>
+      <ul className="list-disc space-y-1 ps-5">
+        <li className="text-highlight">走路：{treadmillFormula("walk")}</li>
+        <li className="text-highlight">跑步：{treadmillFormula("run")}</li>
+        <li>S = 速度（km/h）× 1000 ÷ 60。G = 坡度（%）÷ 100，例如 6% 用 0.06。</li>
+        <li>VO₂ 单位为 mL/kg/min。MET = VO₂ ÷ {treadmillRestingOxygen}，代入上方热量公式。每段单独计算，最后相加并取整。</li>
+      </ul>
+      <p>本站支持走路 {treadmillGaits.walk.minSpeed}–{treadmillGaits.walk.maxSpeed} km/h、跑步 {treadmillGaits.run.minSpeed}–{treadmillGaits.run.maxSpeed} km/h 和坡度 0–{treadmillMaxGrade}%。适用于不借力握扶手、速度和坡度较稳定的阶段。</p>
+      <a href={treadmillSource} rel="noreferrer" className="text-xs text-highlight underline">ACSM 公式与跑步机步行研究</a>
+      <h3 className="pt-2 font-semibold text-foreground">固定式单车和划船机按功率估算</h3>
+      <p>平均功率按整数 W 匹配器械的参考档，将该档的 MET 代入上方公式。固定式单车从 25 W 开始。资料档位有空缺时，取最近一档，等距时取较低一档。</p>
+      {Object.values(powerReferences).map(({ name, source, bands }) => (
+        <details className="rounded-lg border border-border px-3 py-2" key={name}>
+          <summary className="cursor-pointer font-medium text-foreground">{name}功率对照表</summary>
+          <table className="mt-2 w-full text-start text-xs [&_td]:py-1 [&_th]:text-start">
+            <thead><tr><th scope="col">功率（W）</th><th scope="col">MET</th><th scope="col">条目编号</th></tr></thead>
+            <tbody>{bands.map(({ code, label, met }) => <tr key={code}><td>{label}</td><td>{met}</td><td>{code}</td></tr>)}</tbody>
+          </table>
+          <a href={source} rel="noreferrer" className="text-xs text-highlight underline">2024 成人体力活动汇编</a>
+        </details>
+      ))}
       <h3 className="pt-2 font-semibold text-foreground">力量训练按组估算</h3>
       <ul className="list-disc space-y-1 ps-5">
         <li>动作分钟 = 组数 × 每组次数 × 每次动作秒数 ÷ 60。计时动作使用每组动作秒数。</li>
@@ -50,7 +72,7 @@ export function EnergyFormulaDialog({ className }: { className: string }) {
         </div>
         <div className="min-w-0 space-y-4 overflow-y-auto overscroll-contain p-4 text-sm tablet:p-6">
           <DialogDescription className="leading-relaxed text-muted-foreground">
-            选择项目和强度，填入体重与活动时长或组数，页面会自动估算。公式使用 19–59 岁成人的活动强度参考值。
+            根据项目填写体重、时长及相应的运动数据，页面会自动估算。MET 参考值适用于 19–59 岁成人。
           </DialogDescription>
           <EnergyFormulas />
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-highlight underline">
