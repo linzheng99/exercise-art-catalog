@@ -30,16 +30,16 @@ const percentFormat = new Intl.NumberFormat("zh-CN", { style: "percent", maximum
 
 function formatKcal(estimate?: number, upper?: number) {
   if (estimate === undefined) return "—";
-  return upper !== undefined && upper !== estimate ? `约 ${estimate}–${upper} 千卡` : `约 ${estimate} 千卡`;
+  return upper !== undefined && upper !== estimate ? `约 ${estimate}–${upper} kcal` : `约 ${estimate} kcal`;
 }
 
 function BenchPressStudy() {
   return (
     <div className="grid gap-2 rounded-lg bg-muted p-3 text-sm">
       <p className="font-semibold">一组史密斯机平板卧推至力竭</p>
-      <p className="text-lg font-bold text-highlight">约 8–12 千卡</p>
+      <p className="text-lg font-bold text-highlight">约 8–12 kcal</p>
       <p className="text-muted-foreground">13 名有训练经验的男性，负重为单次最大重量的 70%、80% 或 90%。区间为各负重条件平均值的范围，包含有氧、无氧和组后恢复消耗。</p>
-      <p className="text-muted-foreground">80% 单次最大重量时，平均做 8 次，约 11.3 千卡。这是研究条件下的组均值，个人消耗随训练条件而变。</p>
+      <p className="text-muted-foreground">80% 单次最大重量时，平均做 8 次，约 11.3 kcal。这是研究条件下的组均值，个人消耗随训练条件而变。</p>
       <a href="https://pubmed.ncbi.nlm.nih.gov/20703175/" rel="noreferrer" className="w-fit text-highlight underline">Scott 等，2011 · 卧推实验</a>
     </div>
   );
