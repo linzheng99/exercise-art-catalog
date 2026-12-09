@@ -7,3 +7,7 @@ export const activityCategories = [
 ] as const;
 
 export type ActivityCategory = (typeof activityCategories)[number]["id"];
+
+export function activitySectionId(category: ActivityCategory) {
+  return `activity-${category}`;
+}

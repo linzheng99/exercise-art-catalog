@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 const repository = "https://github.com/linzheng99/exercise-art-catalog";
 export const siteWidth = "mx-auto w-[calc(100%-30px)] max-w-[1280px] tablet:w-[calc(100%-52px)] wide:w-[calc(100%-96px)]";
 const navLink = "relative flex items-center text-muted-foreground hover:text-highlight aria-[current=page]:font-[750] aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-action";
-const homeButton = "rounded-full px-2.5 text-[13px] tablet:min-h-[45px] tablet:px-4 tablet:text-sm";
 const headerTextButton = "inline-flex min-h-9 shrink-0 items-center rounded-lg px-1.5 text-[13px] font-semibold whitespace-nowrap hover:text-highlight max-[360px]:px-1 max-[360px]:text-xs tablet:px-2 tablet:text-sm";
 
 export function SiteHeader({ page, dark, onToggleTheme }: { page: SitePage; dark: boolean; onToggleTheme: () => void }) {
@@ -59,8 +58,14 @@ export function Home() {
           id="home-title">运动动作<span className="block text-highlight">插画图鉴</span></h1>
         <p className="mt-[13px] max-w-[26em] text-[clamp(15px,1.35vw,17px)] leading-[1.8] text-muted-foreground tablet:mt-[19px]">从今天的第一个动作开始，一点一点变强。</p>
         <nav className="mt-[17px] tablet:mt-[25px]" aria-label="首页入口">
-          <Button asChild variant="action" size="catalog" className={cn(homeButton, "dark:bg-home-action dark:text-white dark:hover:bg-home-action-hover")}>
-            <a data-route href={pageURL("muscles").href}>浏览训练分类 <ArrowRight aria-hidden="true" /></a>
+          <Button asChild variant="action" size="catalog"
+            className="group min-h-12 gap-3 rounded-full py-1.5 pr-1.5 pl-4 dark:bg-home-action dark:text-white dark:hover:bg-home-action-hover">
+            <a data-route href={pageURL("muscles").href}>
+              按分类浏览
+              <span className="grid size-8 place-items-center rounded-full bg-white/15" aria-hidden="true">
+                <ArrowRight className="transition-transform motion-safe:group-hover:translate-x-0.5" />
+              </span>
+            </a>
           </Button>
         </nav>
       </div>

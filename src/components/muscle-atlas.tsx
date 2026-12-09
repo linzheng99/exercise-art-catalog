@@ -1,12 +1,15 @@
 import { useMemo } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { ActivityCategoryCards } from "@/components/activity-category-cards";
+import { ActivityCategoryCards } from "@/components/activities";
+import { CategoryTile } from "@/components/category-tile";
+import { Button } from "@/components/ui/button";
+import type { ActivityCatalog } from "@/hooks/use-activity-catalog";
 import type { CatalogState } from "@/hooks/use-catalog";
 import { trainingTypeFor, trainingTypes } from "@/lib/catalog";
 import type { TrainingType } from "@/lib/catalog";
 import { muscleGroupFor, muscleGroups } from "@/lib/muscle-groups";
 import type { MuscleGroup } from "@/lib/muscle-groups";
-import { catalogURL, pageURL, siteURL } from "@/lib/site-navigation";
+import { activitiesURL, catalogURL, siteURL } from "@/lib/site-navigation";
 
 const trainingExamples = {
   stretching: "小腿、肩部与髋部拉伸",
@@ -18,7 +21,21 @@ export function MuscleIllustration({ group, lazy = true, className }: { group: M
     loading={lazy ? "lazy" : "eager"} decoding="async" />;
 }
 
-export function TrainingCategories({ catalog }: { catalog: CatalogState }) {
+function CountsError({ label, onRetry }: { label: string; onRetry: () => void }) {
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
+      <p role="status">{label}</p>
+      <Button variant="surface" size="sm" type="button" onClick={onRetry}>重新加载</Button>
+    </div>
+  );
+}
+
+export function TrainingCategories({ catalog, onRetry, activityCatalog, onRetryActivities }: {
+  catalog: CatalogState;
+  onRetry: () => void;
+  activityCatalog: ActivityCatalog;
+  onRetryActivities: () => void;
+}) {
   const counts = useMemo(() => {
     if (catalog.status !== "ready") return;
     const countByGroup = new Map<string, number>();
@@ -38,66 +55,51 @@ export function TrainingCategories({ catalog }: { catalog: CatalogState }) {
 
   return (
     <section className="pt-[25px] pb-[39px] tablet:pt-11 tablet:pb-[65px]" aria-labelledby="training-categories-title">
-      <div className="mb-[17px] flex items-baseline justify-between gap-3 tablet:mb-[22px]">
-        <div>
-          <h1 className="text-[clamp(2.1rem,4.4vw,4rem)] leading-[1.15] font-black tracking-[-0.06em]" id="training-categories-title">训练分类</h1>
-          <p className="mt-[9px] text-muted-foreground">按训练类型、运动项目或主要肌群浏览。</p>
-        </div>
-        <a data-route className="inline-flex items-center gap-[7px] text-sm font-bold text-highlight hover:underline max-tablet:shrink-0 max-tablet:text-[13px]"
-          href={catalogURL().href}>查看全部动作 <ArrowUpRight size={15} aria-hidden="true" /></a>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 tablet:mb-8">
+        <h1 className="text-[clamp(2.1rem,4.4vw,4rem)] leading-[1.15] font-black tracking-[-0.06em]" id="training-categories-title">训练分类</h1>
+        <Button asChild variant="surface" size="catalog">
+          <a data-route href={catalogURL().href}>查看全部动作 <ArrowUpRight className="text-highlight" aria-hidden="true" /></a>
+        </Button>
       </div>
-      <section className="mb-6 tablet:mb-8" aria-labelledby="training-type-title">
-        <h2 className="mb-2 text-base font-bold tablet:mb-3 tablet:text-lg" id="training-type-title">按训练类型浏览</h2>
-        <ul className="grid grid-cols-2 gap-2 tablet:gap-3" aria-label="训练类型">
+      <section aria-labelledby="training-type-title">
+        <h2 className="mb-3 text-base font-bold tablet:text-lg" id="training-type-title">按训练类型浏览</h2>
+        <ul className="grid grid-cols-2 gap-2.5 tablet:gap-3.5" aria-label="训练类型" aria-busy={catalog.status === "loading"}>
           {trainingTypes.map(({ id, name }) => (
             <li key={id}>
-              <a data-route className="grid h-full min-w-0 overflow-hidden rounded-tile border border-border bg-surface transition-colors hover:border-highlight tablet:grid-cols-[minmax(0,1.38fr)_minmax(0,1fr)]"
-                href={catalogURL({ trainingType: id }).href}>
-                <span className="grid grid-cols-[minmax(0,1fr)_auto] content-center items-start gap-x-1 gap-y-0.5 p-2.5 tablet:gap-y-1 tablet:p-5">
-                  <span className="flex flex-wrap items-baseline gap-x-2 text-sm font-bold tablet:text-lg">
-                    {name}
-                    {counts && <small className="text-xs font-medium text-muted-foreground">{counts.countByType.get(id) ?? 0} 个动作</small>}
-                  </span>
-                  <ArrowUpRight size={17} className="mt-0.5 shrink-0 text-highlight" aria-hidden="true" />
-                  <span className="col-span-full text-xs text-muted-foreground tablet:text-sm">{trainingExamples[id]}</span>
-                </span>
-                <span className="order-first grid place-items-center border-b border-border bg-visual tablet:order-none tablet:border-b-0 tablet:border-l">
-                  <img src={siteURL(`illustrations/training-${id}.webp`).href} alt="" width={480} height={320}
-                    className="h-24 w-full max-w-56 object-contain p-2 tablet:h-36 tablet:p-3" decoding="async" />
-                </span>
-              </a>
+              <CategoryTile featured href={catalogURL({ trainingType: id }).href} title={name} description={trainingExamples[id]}
+                count={counts && `${counts.countByType.get(id) ?? 0} 个动作`}
+                cover={<img src={siteURL(`illustrations/training-${id}.webp`).href} alt="" width={480} height={320}
+                  className="h-[clamp(104px,22vw,192px)] w-full object-contain p-2 tablet:p-3" decoding="async" />} />
             </li>
           ))}
         </ul>
+        {catalog.status === "error" && <CountsError label="动作数量暂时无法加载。" onRetry={onRetry} />}
       </section>
-      <section className="mb-6 tablet:mb-8" aria-labelledby="activity-category-title">
-        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 tablet:mb-3">
-          <h2 className="text-base font-bold tablet:text-lg" id="activity-category-title">按运动项目浏览</h2>
-          <a data-route className="inline-flex items-center gap-1 text-sm font-bold text-highlight hover:underline"
-            href={pageURL("activities").href}>全部运动项目 <ArrowUpRight size={15} aria-hidden="true" /></a>
-        </div>
-        <ActivityCategoryCards />
-      </section>
-      <section aria-labelledby="muscle-groups-title">
-        <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 tablet:mb-3">
+      <section className="mt-7 border-t border-border pt-6 tablet:mt-9 tablet:pt-7" aria-labelledby="muscle-groups-title">
+        <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="text-base font-bold tablet:text-lg" id="muscle-groups-title">按主要肌群浏览</h2>
           {counts && <p className="text-xs text-muted-foreground tablet:text-sm">{muscleGroups.length} 个肌群 · {counts.muscleTotal} 个动作</p>}
         </div>
-        <ul className="grid grid-cols-3 gap-[7px] tablet:grid-cols-6 tablet:gap-3" aria-label="训练肌群">
+        <ul className="grid grid-cols-2 gap-2.5 tablet:grid-cols-3 tablet:gap-3.5 wide:grid-cols-4" aria-label="训练肌群"
+          aria-busy={catalog.status === "loading"}>
           {muscleGroups.map((group) => (
             <li key={group.id}>
-              <a data-route className="relative grid h-full grid-rows-[auto_1fr] overflow-hidden rounded-[9px] border border-border bg-surface transition-[border-color,translate,background-color] duration-180 hover:-translate-y-0.5 hover:border-highlight tablet:rounded-tile"
-                href={catalogURL({ muscle: group.id }).href}>
-                <MuscleIllustration className="aspect-[1.28] h-auto w-full bg-[#eeebe6] object-contain" group={group} />
-                <span className="grid min-h-[46px] content-center gap-0.5 py-1.5 pr-[15px] pl-1.5 tablet:min-h-[55px] tablet:py-[9px] tablet:pr-[23px] tablet:pl-3">
-                  <strong className="text-[12px] leading-[1.3] font-[750] tablet:text-[15px]">{group.name}</strong>
-                  {counts && <small className="text-[11px] text-muted-foreground tablet:text-[12px]">{counts.countByGroup.get(group.id) ?? 0} 个动作</small>}
-                </span>
-                <ArrowUpRight className="absolute right-[3px] bottom-[7px] w-3 text-highlight tablet:right-2 tablet:bottom-[13px] tablet:w-[15px]" size={15} aria-hidden="true" />
-              </a>
+              <CategoryTile href={catalogURL({ muscle: group.id }).href} title={group.name}
+                count={counts && `${counts.countByGroup.get(group.id) ?? 0} 个动作`}
+                cover={<MuscleIllustration group={group} className="block size-full bg-[#eeebe6] object-contain" />} />
             </li>
           ))}
         </ul>
+      </section>
+      <section className="mt-7 border-t border-border pt-6 tablet:mt-9 tablet:pt-7" aria-labelledby="activity-category-title">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold tablet:text-lg" id="activity-category-title">按运动项目浏览</h2>
+          <Button asChild variant="surface" size="catalog">
+            <a data-route data-focus="activities-title" href={activitiesURL().href}>全部运动项目 <ArrowUpRight className="text-highlight" aria-hidden="true" /></a>
+          </Button>
+        </div>
+        <ActivityCategoryCards catalog={activityCatalog} />
+        {activityCatalog.status === "error" && <CountsError label="运动项目数量暂时无法加载。" onRetry={onRetryActivities} />}
       </section>
     </section>
   );

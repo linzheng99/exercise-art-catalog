@@ -18,7 +18,7 @@ test("the published subpath supports catalog search, filters and pagination", as
   await expect(home.getByRole("button", { name: "数据接入" })).toHaveCount(0);
   await expect(footer.getByRole("link", { name: "GitHub 仓库" })).toBeVisible();
   const entrances = home.getByRole("navigation", { name: "首页入口" });
-  await entrances.getByRole("link", { name: "浏览训练分类" }).click();
+  await entrances.getByRole("link", { name: "按分类浏览" }).click();
   await expect(page).toHaveURL(/muscles\/$/);
   await page.reload();
   await expect(page.getByRole("heading", { name: "训练分类" })).toBeVisible();
@@ -122,6 +122,9 @@ test("the muscle atlas separates stretching, cardio and muscle browsing", async 
     await expect(card.locator("img")).toHaveJSProperty("naturalWidth", 480);
   }
   await expect(page.getByRole("region", { name: "按主要肌群浏览" })).toContainText(`${exercises.length - stretching - cardio} 个动作`);
+  const sports = page.getByRole("region", { name: "按运动项目浏览" });
+  await expect(sports.getByRole("link", { name: /^游泳与水上/ })).toContainText("7 个项目");
+  await expect(sports.getByRole("link", { name: "全部运动项目", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
   await stretchingCard.click();
@@ -158,6 +161,81 @@ test("the muscle atlas separates stretching, cardio and muscle browsing", async 
   await expect(count).toHaveText(`${cardio} 个动作`);
 });
 
+test("switches categories in place and clears filters when re-entering from the overview", async ({ page, isMobile }) => {
+  await page.goto("./muscles/");
+  const muscles = page.getByRole("list", { name: "训练肌群" });
+  const back = muscles.getByRole("link", { name: /^背部/ });
+  await back.click();
+  const search = page.getByRole("searchbox");
+  await search.fill("不匹配的动作");
+  await page.getByRole("button", { name: "入门", exact: true }).click();
+  await page.getByRole("link", { name: "返回训练分类" }).click();
+  await back.click();
+  await expect(search).toHaveValue("");
+  await expect(page.getByRole("button", { name: "全部难度" })).toHaveAttribute("aria-pressed", "true");
+
+  const picker = page.getByRole("navigation", { name: "动作分类" });
+  const toggle = page.getByRole("button", { name: /^切换分类/ });
+  if (isMobile) {
+    await expect(picker).toBeHidden();
+    await expect(toggle).toContainText("背部");
+    await toggle.press("Enter");
+  } else {
+    await expect(toggle).toBeHidden();
+  }
+  await expect(picker.getByRole("link", { name: "背部", exact: true })).toHaveAttribute("aria-current", "page");
+  await picker.getByRole("link", { name: "有氧", exact: true }).press("Enter");
+  await expect(page).toHaveURL(/catalog\/\?type=cardio$/);
+  const cardioHeading = page.getByRole("heading", { name: "有氧动作", exact: true });
+  if (isMobile) {
+    await expect(picker).toBeHidden();
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toContainText("有氧");
+  } else {
+    await expect(cardioHeading).toBeFocused();
+    await expect(picker.getByRole("link", { name: "有氧", exact: true })).toHaveAttribute("aria-current", "page");
+  }
+  await page.goBack();
+  await expect(page).toHaveURL(/catalog\/\?muscle=back$/);
+  await expect(page.getByRole("heading", { name: "背部动作", exact: true })).toBeVisible();
+  await page.goForward();
+  await expect(page).toHaveURL(/catalog\/\?type=cardio$/);
+  await expect(cardioHeading).toBeVisible();
+});
+
+test("can enter and retry the full sports directory after a counts request fails", async ({ page }) => {
+  await page.route("**/activities.json", (route) => route.abort(), { times: 1 });
+  await page.goto("./muscles/");
+  const sports = page.getByRole("region", { name: "按运动项目浏览" });
+  await expect(page.getByRole("list", { name: "训练类型" }).getByRole("link", { name: /^拉伸/ })).toBeVisible();
+  await expect(sports.getByRole("status")).toHaveText("运动项目数量暂时无法加载。");
+  await sports.getByRole("link", { name: "全部运动项目", exact: true }).click();
+  const directory = page.getByRole("region", { name: "全部运动项目" });
+  await expect(directory.getByRole("status")).toHaveText("运动项目暂时无法加载。");
+  await directory.getByRole("button", { name: "重新加载项目" }).click();
+  await expect(directory.getByRole("list", { name: "游泳与水上项目" }).getByRole("listitem")).toHaveCount(7);
+  await expect(page).toHaveURL(/activities\/$/);
+});
+
+test("the full sports directory shows every group and category links focus the matching section", async ({ page }) => {
+  await page.goto("./activities/");
+  const directory = page.getByRole("region", { name: "全部运动项目" });
+  await expect(directory.getByRole("heading", { level: 1 })).toBeVisible();
+  const groups = directory.getByRole("list");
+  await expect(groups).toHaveCount(5);
+  await directory.getByRole("link", { name: "返回训练分类" }).click();
+  await expect(page).toHaveURL(/muscles\/$/);
+  await page.getByRole("link", { name: /^户外与爬山/ }).press("Enter");
+  await expect(page).toHaveURL(/activities\/\?category=outdoor$/);
+  const outdoor = directory.getByRole("heading", { name: "户外与爬山" });
+  await expect(outdoor).toBeFocused();
+  await expect(outdoor).toBeInViewport();
+  await expect(groups).toHaveCount(5);
+  await page.reload();
+  await expect(outdoor).toBeInViewport();
+  await expect(groups).toHaveCount(5);
+});
+
 test("keeps the theme across pages and gives catalog cards equal dimensions", async ({ page }) => {
   const longEquipment = "可调节训练凳与多功能双滑轮配重训练器";
   const longSecondary = ["腹肌", "髋内收肌群", "肱二头肌", "小腿肌群", "前臂肌群", "臀肌", "腘绳肌", "中背部", "股四头肌", "斜方肌"];
@@ -184,7 +262,7 @@ test("keeps the theme across pages and gives catalog cards equal dimensions", as
   await expect(root).toHaveCSS("color-scheme", "dark");
   await page.getByRole("button", { name: "切换到浅色模式" }).press("Space");
   await expect(root).toHaveCSS("color-scheme", "light");
-  await page.getByRole("link", { name: "浏览训练分类" }).click();
+  await page.getByRole("link", { name: "按分类浏览" }).click();
   await expect(page).toHaveURL(/muscles\/$/);
   await expect(root).toHaveCSS("color-scheme", "light");
   await page.getByRole("link", { name: "查看全部动作" }).click();
@@ -435,13 +513,11 @@ test("browse activity categories and share energy inputs across activities and a
     const path = new URL(request.url()).pathname;
     if (path.endsWith(".json")) jsonRequests.push(path);
   });
-  await page.goto("./activities/");
-  const water = page.getByRole("link", { name: /^游泳与水上/ });
-  await expect(water).toContainText("7 个项目");
-  expect(jsonRequests).toEqual(["/exercise-art-catalog/activities.json"]);
-  await water.click();
-  await expect(page).toHaveURL(/activities\/\?category=water$/);
-  const swimming = page.getByRole("button", { name: /^自由泳 休闲慢速/ });
+  await page.goto("./muscles/");
+  await page.getByRole("link", { name: "全部运动项目", exact: true }).click();
+  const sports = page.getByRole("region", { name: "全部运动项目" });
+  await expect(sports.getByRole("heading", { level: 1 })).toBeFocused();
+  const swimming = sports.getByRole("button", { name: /^自由泳 休闲慢速/ });
   await expect(swimming).not.toContainText(/\bMET\b/);
   await swimming.click();
   const calculator = page.getByRole("dialog").getByRole("region", { name: "热量估算" });
@@ -468,11 +544,9 @@ test("browse activity categories and share energy inputs across activities and a
   await page.keyboard.press("Escape");
   await expect(swimming).toBeFocused();
 
-  await page.getByRole("link", { name: "返回全部运动项目" }).click();
-  await page.getByRole("link", { name: "返回训练分类" }).click();
-  await page.getByRole("link", { name: /^户外与爬山/ }).click();
-  await expect(page).toHaveURL(/activities\/\?category=outdoor$/);
-  await page.getByRole("button", { name: /^爬山/ }).click();
+  await sports.getByRole("button", { name: /^爬山/ }).click();
+  await expect(page).toHaveURL(/activities\/$/);
+  expect(jsonRequests.filter((path) => path.endsWith("/activities.json"))).toEqual(["/exercise-art-catalog/activities.json"]);
   await expect(weight).toHaveValue("80");
   await expect(duration).toHaveValue("45");
   await expect(result).toContainText("约 420 kcal");

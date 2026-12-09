@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CatalogCategoryPicker } from "@/components/catalog-category-picker";
 import { CatalogFilterBar } from "@/components/catalog-filters";
 import { ExerciseGallery } from "@/components/catalog-results";
 import type { CatalogState } from "@/hooks/use-catalog";
@@ -9,7 +10,6 @@ import type { ExerciseListEntry } from "@/lib/catalog";
 import { muscleGroups } from "@/lib/muscle-groups";
 import { catalogURL, pageURL } from "@/lib/site-navigation";
 import type { CatalogBrowse } from "@/lib/site-navigation";
-import { cn } from "@/lib/utils";
 import { useCatalogStore } from "@/stores/catalog-store";
 
 const emptyExercises: ExerciseListEntry[] = [];
@@ -80,9 +80,11 @@ export function Catalog({ catalog, browse, onRetry }: {
   return (
     <section className="pt-[25px] pb-[39px] tablet:pt-11 tablet:pb-[65px]" id="catalog" aria-labelledby="catalog-results">
       <div className="mb-[17px] tablet:mb-[22px]">
-        <a data-route className={cn(catalogLink, "mb-[13px]")} href={pageURL("muscles").href}>
-          <ArrowLeft size={15} aria-hidden="true" />{scoped ? "返回训练分类" : "浏览训练分类"}
-        </a>
+        <Button asChild variant="surface" size="catalog" className="mb-[13px]">
+          <a data-route href={pageURL("muscles").href}>
+            <ArrowLeft aria-hidden="true" />{scoped ? "返回训练分类" : "浏览训练分类"}
+          </a>
+        </Button>
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 ref={heading} className="scroll-mt-5 text-[clamp(2.1rem,4.4vw,4rem)] leading-[1.15] font-black tracking-[-0.06em]"
             id="catalog-results" tabIndex={-1}>{scoped ? `${group?.name ?? ""}${type?.name ?? ""}动作` : "全部动作"}</h1>
@@ -92,6 +94,7 @@ export function Catalog({ catalog, browse, onRetry }: {
           </div>
         </div>
       </div>
+      <CatalogCategoryPicker browse={browse} />
       {catalog.status === "ready" && (
         <>
           <CatalogFilterBar searchRef={search} filters={filters} options={options} scopeCounts={scopeCounts} />

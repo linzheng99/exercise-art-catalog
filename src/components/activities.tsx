@@ -1,16 +1,37 @@
-import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowUpRight, X } from "lucide-react";
-import { ActivityCategoryCards } from "@/components/activity-category-cards";
+import { useEffect } from "react";
+import { ArrowLeft, ArrowUpRight, Mountain, Music2, Snowflake, Volleyball, Waves, X } from "lucide-react";
+import { CategoryTile } from "@/components/category-tile";
 import { EnergyEstimate } from "@/components/energy-estimate";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { activityCategories } from "@/lib/activities";
+import type { ActivityCatalog } from "@/hooks/use-activity-catalog";
+import { activityCategories, activitySectionId } from "@/lib/activities";
 import type { ActivityCategory } from "@/lib/activities";
-import { fetchActivities } from "@/lib/catalog-client";
 import type { Activity } from "@/lib/energy";
 import { activitiesURL, pageURL } from "@/lib/site-navigation";
 
-type ActivityState = { status: "loading" | "error" } | { status: "ready"; activities: Activity[] };
+const icons = { water: Waves, outdoor: Mountain, ball: Volleyball, winter: Snowflake, "mind-body": Music2 };
+
+export function ActivityCategoryCards({ catalog }: { catalog: ActivityCatalog }) {
+  return (
+    <ul className="grid grid-cols-2 gap-2.5 tablet:grid-cols-3 tablet:gap-3.5 wide:grid-cols-5" aria-label="运动分类"
+      aria-busy={catalog.status === "loading"}>
+      {activityCategories.map(({ id, category, name, examples }) => {
+        const Icon = icons[id];
+        const count = catalog.status === "ready"
+          ? catalog.activities.filter((activity) => activity.category === category).length
+          : undefined;
+        return (
+          <li key={id}>
+            <CategoryTile href={activitiesURL(id).href} title={name} description={examples}
+              count={count === undefined ? undefined : `${count} 个项目`}
+              cover={<Icon className="size-5 text-highlight tablet:size-7" aria-hidden="true" />} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 function ActivityCard({ activity }: { activity: Activity }) {
   const [name, condition] = activity.label.split(" · ", 2);
@@ -43,54 +64,53 @@ function ActivityCard({ activity }: { activity: Activity }) {
   );
 }
 
-export function Activities({ category }: { category?: ActivityCategory }) {
-  const [data, setData] = useState<ActivityState>({ status: "loading" });
-  const group = activityCategories.find(({ id }) => id === category);
-
+export function ActivityDirectory({ category, catalog, onRetry }: {
+  category?: ActivityCategory;
+  catalog: ActivityCatalog;
+  onRetry: () => void;
+}) {
+  const { status } = catalog;
   useEffect(() => {
-    if (data.status !== "loading") return;
-    const request = new AbortController();
-    fetchActivities(request.signal).then(
-      (activities) => { if (!request.signal.aborted) setData({ status: "ready", activities }); },
-      () => { if (!request.signal.aborted) setData({ status: "error" }); },
-    );
-    return () => request.abort();
-  }, [data.status]);
-
-  const activities = data.status === "ready" ? data.activities : [];
-  const counts = new Map<string, number>();
-  for (const activity of activities) counts.set(activity.category, (counts.get(activity.category) ?? 0) + 1);
-  const shown = group ? activities.filter((activity) => activity.category === group.category) : [];
+    if (status !== "ready" || !category) return;
+    // 分类链接只定位分组，完整项目列表仍在同一页。
+    const heading = document.getElementById(activitySectionId(category));
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start" });
+  }, [category, status]);
 
   return (
     <section className="pt-[25px] pb-[39px] tablet:pt-11 tablet:pb-[65px]" aria-labelledby="activities-title">
-      <a data-route className="mb-3 inline-flex items-center gap-1.5 text-sm font-bold text-highlight hover:underline"
-        href={(group ? activitiesURL() : pageURL("muscles")).href}>
-        <ArrowLeft size={15} aria-hidden="true" />{group ? "返回全部运动项目" : "返回训练分类"}
-      </a>
-      <h1 className="text-[clamp(2.1rem,4.4vw,4rem)] leading-[1.15] font-black tracking-[-0.06em]" id="activities-title" tabIndex={-1}>
-        {group?.name ?? "运动项目"}
-      </h1>
-      <p className="mt-2 text-muted-foreground">
-        {group ? "选择符合实际强度的项目，查看热量估算。" : "选择运动类别，浏览对应的项目和强度。"}
-      </p>
-      {data.status === "loading" && <p className="mt-6 text-muted-foreground" role="status">正在加载运动项目…</p>}
-      {data.status === "error" && (
-        <div className="mt-6 grid justify-items-start gap-2">
+      <Button asChild variant="surface" size="catalog" className="mb-[13px]">
+        <a data-route href={pageURL("muscles").href}><ArrowLeft aria-hidden="true" />返回训练分类</a>
+      </Button>
+      <h1 className="mb-6 text-[clamp(2.1rem,4.4vw,4rem)] leading-[1.15] font-black tracking-[-0.06em] tablet:mb-8"
+        id="activities-title" tabIndex={-1}>全部运动项目</h1>
+      {status === "loading" && <p className="text-sm text-muted-foreground" role="status">正在加载运动项目…</p>}
+      {status === "error" && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
           <p role="status">运动项目暂时无法加载。</p>
-          <Button type="button" variant="surface" onClick={() => setData({ status: "loading" })}>重新加载项目</Button>
+          <Button type="button" variant="surface" size="sm" onClick={onRetry}>重新加载项目</Button>
         </div>
       )}
-      {data.status === "ready" && (
-        <div className="mt-5">
-          {group ? (
-            <>
-              <p className="mb-2.5 text-sm text-muted-foreground">{shown.length} 个项目</p>
-              <ul className="grid grid-cols-2 gap-2 tablet:grid-cols-3 tablet:gap-3 wide:grid-cols-4" aria-label={`${group.name}项目`}>
-                {shown.map((activity) => <li key={activity.id}><ActivityCard activity={activity} /></li>)}
-              </ul>
-            </>
-          ) : <ActivityCategoryCards counts={counts} />}
+      {status === "ready" && (
+        <div className="space-y-5 tablet:space-y-6">
+          {activityCategories.map(({ id, name, category }) => {
+            const Icon = icons[id];
+            const activities = catalog.activities.filter((activity) => activity.category === category);
+            const headingId = activitySectionId(id);
+            return (
+              <section key={id} aria-labelledby={headingId}>
+                <div className="mb-2.5 flex items-center gap-2.5">
+                  <Icon className="size-4 shrink-0 text-highlight" aria-hidden="true" />
+                  <h2 className="scroll-mt-4 text-sm font-bold tablet:text-base" id={headingId} tabIndex={-1}>{name}</h2>
+                  <p className="text-xs text-muted-foreground">{activities.length} 个项目</p>
+                </div>
+                <ul className="grid grid-cols-2 gap-2 tablet:grid-cols-3 tablet:gap-3 wide:grid-cols-4" aria-label={`${name}项目`}>
+                  {activities.map((activity) => <li key={activity.id}><ActivityCard activity={activity} /></li>)}
+                </ul>
+              </section>
+            );
+          })}
         </div>
       )}
     </section>

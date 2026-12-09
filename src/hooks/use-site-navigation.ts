@@ -2,10 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { catalogURL, planURL, routeForURL } from "@/lib/site-navigation";
 import type { SiteRoute } from "@/lib/site-navigation";
 import type { PlanSelection } from "@/lib/training-plan-selection";
+import { useCatalogStore } from "@/stores/catalog-store";
 
 interface NavigationEntry {
   scroll?: number;
   action?: string;
+  focus?: string;
   opensExercise?: boolean;
 }
 
@@ -44,11 +46,13 @@ export function useSiteNavigation() {
         && current.muscle === next.muscle && current.trainingType === next.trainingType;
       const samePlanner = current.page === "plans" && next.page === "plans";
       const opensExercise = (sameCatalog || samePlanner) && !current.exercise && Boolean(next.exercise);
+      if (current.page === "muscles" && next.page === "catalog") useCatalogStore.getState().clearFilters();
+      const focus = link.dataset.focus;
       if (url.href !== location.href) {
         history.replaceState({ ...history.state, scroll: window.scrollY, action: link.dataset.id }, "", location.href);
-        history.pushState({ opensExercise }, "", url);
+        history.pushState({ opensExercise, focus }, "", url);
       }
-      nextFocus.current = next.exercise ? undefined : {};
+      nextFocus.current = next.exercise ? undefined : { focus };
       setRoute(next);
     }
 
@@ -73,7 +77,9 @@ export function useSiteNavigation() {
     const target = nextFocus.current;
     if (!target) return;
     nextFocus.current = undefined;
-    if (route.page === "catalog" || route.page === "plans") focusExerciseAction(route.page, target.action);
+    const control = target.focus && document.getElementById(target.focus);
+    if (control && !target.action && control.getClientRects().length) control.focus({ preventScroll: true });
+    else if (route.page === "catalog" || route.page === "plans") focusExerciseAction(route.page, target.action);
     else document.getElementById("main")?.focus({ preventScroll: true });
     window.scrollTo(0, target.scroll ?? 0);
   }, [route]);
